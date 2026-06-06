@@ -1,7 +1,7 @@
 ## New Video 
-https://youtu.be/ou-xu0qEdh0
+https://www.youtube.com/watch?v=Nrat-eVTcKo
 ---
-![nginx-proxy-manager-thay-doi-ui-moi-va-cai-thien-hieu-nang](https://github.com/user-attachments/assets/90b25999-bb64-475c-8c5e-be324fdf3845)
+<img width="1280" height="720" alt="Kien Le TV Youtube Thumbnail" src="https://github.com/user-attachments/assets/e8f12aea-a9b6-409c-bb6d-7559b8c25efd" />
 
 ## Contents
 - [Devops](https://www.youtube.com/playlist?list=PLEpJ2JwS52iA-WNnvcWXiVqGbIxkt0pPO)

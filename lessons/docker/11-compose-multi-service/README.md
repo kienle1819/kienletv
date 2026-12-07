@@ -1,6 +1,6 @@
 # 11. Chạy app nhiều tầng bằng Docker Compose: linkngan
 
-▶️ Video: sắp có · 📚 Chủ đề: [Docker](../) · 🧩 App: [apps/linkngan](../../../apps/linkngan)
+▶️ Video: https://youtu.be/483ddXpp7Ko · 📚 Chủ đề: [Docker](../) · 🧩 App: [apps/linkngan](../../../apps/linkngan)
 
 ## Mục tiêu
 - Chạy 5 service trong một file compose: `web` (Caddy), `api` (Node), `worker`, `postgres`, `redis`.

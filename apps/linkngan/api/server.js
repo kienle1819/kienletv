@@ -57,7 +57,7 @@ async function main() {
       }
 
       const go = url.pathname.match(/^\/([\w-]{6})$/);
-      if (req.method === 'GET' && go) {
+      if ((req.method === 'GET' || req.method === 'HEAD') && go) {
         const code = go[1];
         let target = await cache.get(`link:${code}`);
         if (!target) {

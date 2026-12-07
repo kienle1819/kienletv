@@ -1,0 +1,18 @@
+# Caddy tự xin và gia hạn chứng chỉ HTTPS (Let's Encrypt) cho {$DOMAIN}.
+# Điều kiện: DNS của domain trỏ về IP VPS, cổng 80 và 443 mở.
+{$DOMAIN} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+	@home path / /index.html
+	handle @home {
+		root * /srv
+		file_server
+	}
+	handle {
+		reverse_proxy api:3000
+	}
+}

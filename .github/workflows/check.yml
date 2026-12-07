@@ -10,7 +10,7 @@ jobs:
       - name: compose config
         run: |
           for f in $(git ls-files '*compose.yaml'); do
-            echo "== $f"; TAG=x POSTGRES_PASSWORD=x docker compose -f "$f" config -q
+            echo "== $f"; TAG=x POSTGRES_PASSWORD=x DOMAIN=x docker compose -f "$f" config -q
           done
       - name: shellcheck
         run: shellcheck $(git ls-files '*.sh') lessons/docker/09-github-actions-deploy/deploy-app

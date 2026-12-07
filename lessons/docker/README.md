@@ -10,4 +10,4 @@ Series Docker tiếng Việt trên kênh KIEN LE TECH. Các bài dùng chung app
 | 7. Backup với restic | https://youtu.be/L2lccDu-Dl4 | sắp có |
 | 8. Trivy, non-root, bớt quyền | https://youtu.be/qOtX6FcPAaQ | [08-trivy-non-root](08-trivy-non-root) |
 | 9. GitHub Actions deploy | https://youtu.be/98GPVS1qvaI | [09-github-actions-deploy](09-github-actions-deploy) |
-| 10. Giới hạn RAM/CPU, xoay vòng log | sắp có | [10-limits-logs](10-limits-logs) |
+| 10. Giới hạn RAM/CPU, xoay vòng log | https://youtu.be/5EYWHHz0hYY (29/1/2027) | [10-limits-logs](10-limits-logs) |

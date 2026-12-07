@@ -1,6 +1,6 @@
 # 10. Giới hạn RAM, CPU container và xoay vòng log
 
-▶️ Video: sắp có · 📚 Chủ đề: [Docker](../)
+▶️ Video: https://youtu.be/5EYWHHz0hYY · 📚 Chủ đề: [Docker](../)
 
 ## Mục tiêu
 - Đo container dùng bao nhiêu RAM/CPU và chọn mức giới hạn hợp lý.

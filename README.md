@@ -1,13 +1,12 @@
 # KIEN LE TECH · Tutorials
 
 Code và ghi chú thực hành cho các video trên kênh YouTube **KIEN LE TECH** (*Explain Tech. Simply.*).
-Mỗi bài có đúng các file xuất hiện trong video, kèm các bước, lệnh kiểm tra và lỗi hay gặp.
 
 ## Chủ đề
 
 | Chủ đề | Thư mục | Ghi chú |
 |---|---|---|
-| Docker: từ máy dev lên VPS production | [lessons/docker](lessons/docker) | đang bổ sung dần |
+| Docker: từ máy dev lên VPS production | [lessons/docker](lessons/docker) |
 
 ## Cách dùng
 

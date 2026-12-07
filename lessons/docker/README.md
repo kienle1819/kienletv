@@ -1,0 +1,12 @@
+# Docker: từ máy dev lên VPS production
+
+Series Docker tiếng Việt trên kênh KIEN LE TECH. Các bài dùng chung app mẫu trong [`app/`](app).
+
+| Bài | Video | Lab |
+|---|---|---|
+| 4. Cloudflare Tunnel | https://youtu.be/XYEaHM70Orc | sắp có |
+| 5. Caddy reverse proxy | https://youtu.be/XjP0Usgw2UE | sắp có |
+| 6. Prometheus + Grafana | https://youtu.be/AJZLTqwrGnQ | sắp có |
+| 7. Backup với restic | https://youtu.be/L2lccDu-Dl4 | sắp có |
+| 8. Trivy, non-root, bớt quyền | https://youtu.be/qOtX6FcPAaQ | [08-trivy-non-root](08-trivy-non-root) |
+| 9. GitHub Actions deploy | https://youtu.be/98GPVS1qvaI | [09-github-actions-deploy](09-github-actions-deploy) |

@@ -1,0 +1,1 @@
+restrict,command="/usr/local/bin/deploy-app" ssh-ed25519 AAAAC3Nz...thay-bằng-nội-dung-deploy_key.pub github-deploy

@@ -1,6 +1,6 @@
 # Docker: từ máy dev lên VPS production
 
-Series Docker. Các bài lab dùng chung app mẫu trong [`app/`](app).
+Series Docker. Bài 8–10 dùng app mẫu trong [`app/`](app); từ bài 11 dùng app [linkngan](../../apps/linkngan) (dùng chung cho mọi chủ đề sau).
 
 | Bài | Video | Lab |
 |---|---|---|
@@ -11,3 +11,4 @@ Series Docker. Các bài lab dùng chung app mẫu trong [`app/`](app).
 | 8. Trivy, non-root, bớt quyền | https://youtu.be/qOtX6FcPAaQ | [08-trivy-non-root](08-trivy-non-root) |
 | 9. GitHub Actions deploy | https://youtu.be/98GPVS1qvaI | [09-github-actions-deploy](09-github-actions-deploy) |
 | 10. Giới hạn RAM/CPU, xoay vòng log | https://youtu.be/5EYWHHz0hYY | [10-limits-logs](10-limits-logs) |
+| 11. App nhiều tầng: linkngan với Compose | sắp có | [11-compose-multi-service](11-compose-multi-service) |

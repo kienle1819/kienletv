@@ -1,0 +1,11 @@
+:80 {
+	# Trang chủ là file tĩnh; mọi đường dẫn khác (/api/..., /<mã>) chuyển sang api.
+	@home path / /index.html
+	handle @home {
+		root * /srv
+		file_server
+	}
+	handle {
+		reverse_proxy api:3000
+	}
+}

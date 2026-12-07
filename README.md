@@ -8,6 +8,8 @@ Code và ghi chú thực hành cho các video trên kênh YouTube **KIEN LE TECH
 |---|---|---|
 | Docker: từ máy dev lên VPS production | [lessons/docker](lessons/docker) |
 
+App dùng chung cho các bài từ Docker 11 trở đi: [apps/linkngan](apps/linkngan) (rút gọn link: web, api, postgres, redis, worker).
+
 ## Cách dùng
 
 1. Xem video, mở thư mục bài tương ứng (link có trong mô tả video).

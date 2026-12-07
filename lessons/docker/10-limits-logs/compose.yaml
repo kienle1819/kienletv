@@ -1,0 +1,21 @@
+# Bài 10: giới hạn RAM/CPU và xoay vòng log cho từng service.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  app:
+    build: ../app
+    image: app:1.0
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_OPTIONS: --max-old-space-size=192
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 0.5
+    pids_limit: 100
+    logging: *logging
+    restart: unless-stopped

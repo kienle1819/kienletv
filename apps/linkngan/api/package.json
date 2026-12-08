@@ -1,0 +1,10 @@
+{
+  "name": "linkngan-api",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "start": "node server.js", "worker": "node worker.js" },
+  "dependencies": {
+    "pg": "^8.13.0",
+    "redis": "^4.7.0"
+  }
+}

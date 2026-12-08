@@ -1,0 +1,15 @@
+# Bài 8: app chạy bằng user thường và bớt quyền.
+services:
+  app:
+    build: ../app
+    image: app:1.0
+    ports:
+      - "127.0.0.1:3000:3000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

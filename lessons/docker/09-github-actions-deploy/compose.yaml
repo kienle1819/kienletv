@@ -1,0 +1,14 @@
+# /root/app/compose.yaml trên server (rút gọn từ bài 3 và bài 8). TAG nằm trong /root/app/.env
+services:
+  app:
+    image: ghcr.io/ban/app:${TAG}
+    ports:
+      - "127.0.0.1:3000:3000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

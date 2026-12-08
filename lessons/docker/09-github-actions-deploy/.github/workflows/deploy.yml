@@ -1,0 +1,31 @@
+# Bài 9: chép file này vào .github/workflows/deploy.yml trong repo app của bạn.
+# Đổi ghcr.io/ban/app thành ghcr.io/<user>/<repo> (chữ thường).
+name: deploy
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  packages: write
+concurrency: deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    env:
+      IMAGE: ghcr.io/ban/app:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t $IMAGE .
+      - run: >
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.69.3
+          image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed $IMAGE
+      - run: >
+          echo "${{ secrets.GITHUB_TOKEN }}" |
+          docker login ghcr.io -u ${{ github.actor }} --password-stdin
+      - run: docker push $IMAGE
+      - run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          ssh root@${{ secrets.SSH_HOST }} ${{ github.sha }}

@@ -1,0 +1,107 @@
+# linkngan production: Caddy mở 80/443 và tự lấy HTTPS cho $DOMAIN.
+# Chạy trên VPS: cp .env.example .env (sửa DOMAIN, mật khẩu) && docker compose up -d --build --wait
+name: linkngan
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-app: &app
+  build: ../../../apps/linkngan/api
+  image: linkngan-api:1.0
+  environment:
+    PGHOST: postgres
+    PGUSER: linkngan
+    PGDATABASE: linkngan
+    PGPASSWORD: ${POSTGRES_PASSWORD:?đặt POSTGRES_PASSWORD trong .env}
+    REDIS_URL: redis://redis:6379
+    BASE_URL: https://${DOMAIN:?đặt DOMAIN trong .env}
+    NODE_OPTIONS: --max-old-space-size=96
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  mem_limit: 128m
+  memswap_limit: 128m
+  cpus: 0.5
+  logging: *logging
+  restart: unless-stopped
+
+services:
+  web:
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DOMAIN: ${DOMAIN:?đặt DOMAIN trong .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../../../apps/linkngan/web/index.html:/srv/index.html:ro
+      - caddy_data:/data        # chứng chỉ HTTPS: mất volume này = xin lại từ đầu
+      - caddy_config:/config
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [frontend]
+    mem_limit: 96m
+    memswap_limit: 96m
+    logging: *logging
+    restart: unless-stopped
+
+  api:
+    <<: *app
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    networks: [frontend, backend]
+
+  worker:
+    <<: *app
+    command: ["node", "worker.js"]
+    networks: [backend]
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: linkngan
+      POSTGRES_DB: linkngan
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?đặt POSTGRES_PASSWORD trong .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U linkngan -d linkngan"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [backend]
+    mem_limit: 256m
+    memswap_limit: 256m
+    logging: *logging
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "48mb", "--maxmemory-policy", "noeviction"]
+    volumes: [redisdata:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [backend]
+    mem_limit: 64m
+    memswap_limit: 64m
+    logging: *logging
+    restart: unless-stopped
+
+networks:
+  frontend:
+  backend:
+    internal: true
+
+volumes:
+  pgdata:
+  redisdata:
+  caddy_data:
+  caddy_config:

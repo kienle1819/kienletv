@@ -1,0 +1,16 @@
+name: check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: compose config
+        run: |
+          for f in $(git ls-files 'lessons/*compose.yaml' 'apps/*compose.yaml'); do
+            echo "== $f"; TAG=x POSTGRES_PASSWORD=x DOMAIN=x docker compose -f "$f" config -q
+          done
+      - name: shellcheck
+        run: shellcheck $(git ls-files 'lessons/*.sh' 'apps/*.sh') lessons/docker/09-github-actions-deploy/deploy-app

@@ -1,0 +1,11 @@
+#!/bin/sh
+# /usr/local/bin/deploy-app trên server. Chỉ chạy qua khoá deploy (command= trong authorized_keys).
+# Nhận mã commit qua SSH_ORIGINAL_COMMAND, ghi vào .env, kéo image và chờ healthy.
+set -eu
+TAG="${SSH_ORIGINAL_COMMAND:-}"
+echo "$TAG" | grep -Eq '^[0-9a-f]{40}$' || { echo 'tag sai'; exit 1; }
+cd /root/app
+sed -i "s/^TAG=.*/TAG=$TAG/" .env
+docker compose pull app
+docker compose up -d --wait app
+docker image prune -af --filter "until=168h"

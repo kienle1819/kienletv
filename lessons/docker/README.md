@@ -12,4 +12,4 @@ Series Docker. Bài 8–10 dùng app mẫu trong [`app/`](app); từ bài 11 dù
 | 9. GitHub Actions deploy | https://youtu.be/98GPVS1qvaI | [09-github-actions-deploy](09-github-actions-deploy) |
 | 10. Giới hạn RAM/CPU, xoay vòng log | https://youtu.be/5EYWHHz0hYY | [10-limits-logs](10-limits-logs) |
 | 11. App nhiều tầng: linkngan với Compose | https://youtu.be/483ddXpp7Ko | [11-compose-multi-service](11-compose-multi-service) |
-| 12. Deploy lên VPS từ A–Z, HTTPS | sắp có | [12-deploy-vps-https](12-deploy-vps-https) |
+| 12. Deploy lên VPS từ A–Z, HTTPS | https://youtu.be/5mG7yO_Apzw | [12-deploy-vps-https](12-deploy-vps-https) |

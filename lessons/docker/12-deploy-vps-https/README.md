@@ -1,6 +1,6 @@
 # 12. Deploy app lên VPS từ A–Z: VPS trống → HTTPS với Docker Compose
 
-▶️ Video: sắp có · 📚 Chủ đề: [Docker](../) · 🧩 App: [apps/linkngan](../../../apps/linkngan)
+▶️ Video: https://youtu.be/5mG7yO_Apzw · 📚 Chủ đề: [Docker](../) · 🧩 App: [apps/linkngan](../../../apps/linkngan)
 
 Đưa app 5 service của [bài 11](../11-compose-multi-service) lên một VPS Ubuntu 24.04 mới, có domain và HTTPS thật.
 Mọi bước đã chạy thật trên droplet DigitalOcean 1 vCPU / 1 GB (Docker 29, Compose v5).

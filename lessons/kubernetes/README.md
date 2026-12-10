@@ -1,0 +1,8 @@
+# Kubernetes: k3s trên VPS
+
+Series Kubernetes của kênh KIEN LE TECH: đưa app [linkngan](../../apps/linkngan) từ Docker Compose lên k3s.
+
+| Bài | Nội dung | Video |
+|---|---|---|
+| 1 | Kubernetes là gì: từ Docker Compose lên Kubernetes (chỉ lý thuyết, không có lab) | https://youtu.be/BsuGwIxu25s |
+| 2 | [Cài k3s trên VPS, dùng kubectl từ máy mình](02-cai-k3s) | sắp ra |

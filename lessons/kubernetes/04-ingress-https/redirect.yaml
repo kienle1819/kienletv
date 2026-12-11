@@ -1,0 +1,11 @@
+# Bước 3: http:// -> https:// (301). Middleware là CRD của Traefik.
+# Gắn vào Ingress bằng annotation dạng <namespace>-<tên>@kubernetescrd.
+# Không chặn được HTTP-01: cert-manager tạo Ingress riêng cho /.well-known/acme-challenge/.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: https
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true

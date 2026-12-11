@@ -1,0 +1,78 @@
+# CHỈ để tập trên máy (k3s trong Docker, không có IP công khai).
+# Pebble là server ACME thử nghiệm của chính Let's Encrypt: cũng Order, Challenge
+# HTTP-01, cũng gọi vào cổng 80 của tên miền, nhưng cert ký bởi CA giả.
+# Trên VPS thật: bỏ file này, dùng issuer.yaml.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pebble
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: pebble
+  namespace: pebble
+data:
+  pebble.json: |
+    {"pebble": {
+      "listenAddress": "0.0.0.0:14000",
+      "managementListenAddress": "0.0.0.0:15000",
+      "certificate": "/test/certs/localhost/cert.pem",
+      "privateKey": "/test/certs/localhost/key.pem",
+      "httpPort": 80, "tlsPort": 443,
+      "externalAccountBindingRequired": false}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pebble
+  namespace: pebble
+spec:
+  selector:
+    matchLabels: { app: pebble }
+  template:
+    metadata:
+      labels: { app: pebble }
+    spec:
+      containers:
+        - name: pebble
+          image: ghcr.io/letsencrypt/pebble:2.10.3
+          # 10.43.0.10 = CoreDNS của k3s, để Pebble phân giải tên miền giống cert-manager
+          args: ["-config", "/cfg/pebble.json", "-dnsserver", "10.43.0.10:53"]
+          env:
+            - { name: PEBBLE_VA_NOSLEEP, value: "1" }
+            - { name: PEBBLE_WFE_NONCEREJECT, value: "0" }
+          ports:
+            - containerPort: 14000
+            - containerPort: 15000
+          volumeMounts:
+            - { name: cfg, mountPath: /cfg }
+      volumes:
+        - name: cfg
+          configMap: { name: pebble }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pebble
+  namespace: pebble
+spec:
+  selector: { app: pebble }
+  ports:
+    - { name: acme, port: 14000 }
+    - { name: mgmt, port: 15000 }
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: pebble
+spec:
+  acme:
+    server: https://pebble.pebble.svc:14000/dir
+    skipTLSVerify: true          # cert của chính Pebble là tự ký, chỉ chấp nhận khi tập trên máy
+    privateKeySecretRef:
+      name: pebble-account
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: traefik

@@ -1,0 +1,13 @@
+# Một Pod chạy thẳng: xoá là mất, không ai tạo lại. Chỉ để thử.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: thu
+  labels:
+    app: thu
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27-alpine
+      ports:
+        - containerPort: 80

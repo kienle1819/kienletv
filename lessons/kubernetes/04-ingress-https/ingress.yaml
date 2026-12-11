@@ -1,0 +1,19 @@
+# Bước 1: đưa Service api ra ngoài qua Traefik (k3s có sẵn), chưa có HTTPS.
+# Đổi HOST thành tên miền của bạn (bản ghi A trỏ về IP VPS).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: link.172-17-0-2.sslip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: api
+                port:
+                  number: 80

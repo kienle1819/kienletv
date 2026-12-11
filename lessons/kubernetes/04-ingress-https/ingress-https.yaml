@@ -1,0 +1,26 @@
+# Bước 2: cùng Ingress "api", thêm 1 annotation + khối tls.
+# cert-manager thấy annotation -> tạo Certificate -> xin Let's Encrypt -> lưu vào Secret api-tls.
+# Lần đầu dùng letsencrypt-staging, READY=True rồi mới đổi sang letsencrypt.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - link.172-17-0-2.sslip.io
+      secretName: api-tls
+  rules:
+    - host: link.172-17-0-2.sslip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: api
+                port:
+                  number: 80

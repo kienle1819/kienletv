@@ -1,0 +1,5 @@
+linkngan {{ .Chart.AppVersion }} đã cài với tên release "{{ .Release.Name }}" (revision {{ .Release.Revision }}).
+
+Thử nhanh:
+  kubectl port-forward svc/{{ include "linkngan.fullname" . }}-api 8080:80
+  curl -X POST localhost:8080/api/links -d '{"url":"https://kubernetes.io"}'

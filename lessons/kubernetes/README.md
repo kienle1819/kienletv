@@ -10,3 +10,4 @@ Series Kubernetes của kênh KIEN LE TECH: đưa app [linkngan](../../apps/link
 | 4 | [Ingress + HTTPS tự động: Traefik + cert-manager](04-ingress-https) | sắp ra |
 | 5 | [ConfigMap và Secret: cấu hình linkngan đúng cách](05-configmap-secret) | sắp ra |
 | 6 | [Lưu dữ liệu: PVC, Postgres bằng StatefulSet](06-pvc-statefulset) | sắp ra |
+| 7 | [Đóng gói linkngan bằng Helm chart](07-helm-chart) | sắp ra |

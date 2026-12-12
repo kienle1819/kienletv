@@ -1,0 +1,77 @@
+{{- $name := include "linkngan.fullname" . -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}-api
+  labels:
+    {{- include "linkngan.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.hpa.enabled }}
+  replicas: {{ .Values.api.replicas }}
+  {{- end }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: {{ .Values.api.maxSurge }}
+      maxUnavailable: {{ .Values.api.maxUnavailable }}
+  selector:
+    matchLabels:
+      app: {{ $name }}-api
+  template:
+    metadata:
+      labels:
+        app: {{ $name }}-api
+      annotations:
+        # ConfigMap đổi → checksum đổi → pod được tạo lại, đọc giá trị mới
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      initContainers:
+        # chờ Postgres và Redis nhận kết nối rồi mới chạy app (app tạo bảng lúc khởi động)
+        - name: wait-db
+          image: busybox:1.37
+          command: ["sh", "-c", "until nc -z {{ $name }}-postgres 5432 && nc -z {{ $name }}-redis 6379; do echo cho postgres, redis...; sleep 2; done"]
+      containers:
+        - name: api
+          image: {{ include "linkngan.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          envFrom:
+            - configMapRef:
+                name: {{ $name }}-config
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "db.existingSecret là bắt buộc (Secret chứa mật khẩu Postgres)" .Values.db.existingSecret }}
+                  key: password
+          ports:
+            - containerPort: {{ .Values.api.port }}
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.api.readinessPath }}
+              port: {{ .Values.api.port }}
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.api.livenessPath }}
+              port: {{ .Values.api.port }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          {{- with .Values.api.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}-api
+  labels:
+    {{- include "linkngan.labels" . | nindent 4 }}
+spec:
+  selector:
+    app: {{ $name }}-api
+  ports:
+    - port: 80
+      targetPort: {{ .Values.api.port }}

@@ -7,7 +7,7 @@ Code và hướng dẫn thực hành cho các video trên kênh YouTube **KIEN L
 | Chủ đề | Thư mục | Ghi chú |
 |---|---|---|
 | Docker: từ máy dev lên VPS production | [lessons/docker](lessons/docker) | bài 4–12 |
-| Kubernetes: k3s, Helm từ cơ bản đến production | [lessons/kubernetes](lessons/kubernetes) | bài 2–7 |
+| Kubernetes: k3s, Helm từ cơ bản đến production | [lessons/kubernetes](lessons/kubernetes) | bài 2–8 |
 
 App dùng chung cho các bài từ Docker 11 trở đi: [apps/linkngan](apps/linkngan) (rút gọn link: web, api, postgres, redis, worker).
 

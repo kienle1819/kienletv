@@ -53,3 +53,9 @@ test('mã không tồn tại: 404', async () => {
   const r = await fetch(`${base}/api/links/zzzzzz/stats`);
   assert.equal(r.status, 404);
 });
+
+test('metrics: có bộ đếm link đã tạo', async () => {
+  const r = await fetch(`${base}/metrics`);
+  assert.equal(r.status, 200);
+  assert.match(await r.text(), /^linkngan_created_total \d+$/m);
+});

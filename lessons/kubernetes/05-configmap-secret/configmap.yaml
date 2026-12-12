@@ -1,0 +1,11 @@
+# Cấu hình không bí mật của linkngan: tách khỏi Deployment, sửa một chỗ cho cả api lẫn worker.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: linkngan-config
+data:
+  PGHOST: postgres
+  PGUSER: linkngan
+  PGDATABASE: linkngan
+  REDIS_URL: redis://redis:6379
+  BASE_URL: http://localhost:8080

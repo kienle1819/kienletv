@@ -1,0 +1,79 @@
+# api + worker đọc cấu hình từ ConfigMap linkngan-config (envFrom) và mật khẩu từ Secret linkngan-db.
+# ConfigMap còn được gắn thành file ở /etc/linkngan, để thấy khác biệt: file tự cập nhật, biến môi trường thì không.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: api
+          image: linkngan-api:1.0
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef:
+                name: linkngan-config      # mọi key thành biến môi trường
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: linkngan-db
+                  key: password
+          volumeMounts:
+            - name: config
+              mountPath: /etc/linkngan
+              readOnly: true
+          ports:
+            - containerPort: 3000
+      volumes:
+        - name: config
+          configMap:
+            name: linkngan-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  selector:
+    app: api
+  ports:
+    - port: 80
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+        - name: worker
+          image: linkngan-api:1.0
+          imagePullPolicy: Never
+          command: ["node", "worker.js"]
+          envFrom:
+            - configMapRef:
+                name: linkngan-config
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: linkngan-db
+                  key: password

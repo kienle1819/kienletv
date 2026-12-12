@@ -6,6 +6,7 @@ const { pool, migrate, redis } = require('./db');
 const PORT = process.env.PORT || 3000;
 const BASE_URL = process.env.BASE_URL || 'http://localhost:8080';
 const CACHE_TTL = 3600;
+const VERSION = process.env.APP_VERSION || 'dev'; // CI gắn khi build image
 const metrics = { requests: 0, redirects: 0, created: 0 };
 
 const send = (res, code, body, headers = {}) => {
@@ -32,7 +33,7 @@ async function main() {
       if (req.method === 'GET' && url.pathname === '/healthz') {
         await pool.query('SELECT 1');
         await cache.ping();
-        return send(res, 200, { ok: true });
+        return send(res, 200, { ok: true, version: VERSION });
       }
 
       if (req.method === 'GET' && url.pathname === '/metrics') {

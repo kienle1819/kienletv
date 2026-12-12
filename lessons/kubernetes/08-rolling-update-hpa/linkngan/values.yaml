@@ -1,0 +1,51 @@
+# Giá trị mặc định. Đổi khi cài: --set api.replicas=3 hoặc -f values-prod.yaml
+
+image:
+  repository: linkngan-api
+  tag: ""                 # để trống = dùng appVersion trong Chart.yaml
+  pullPolicy: IfNotPresent
+
+api:
+  replicas: 2            # bị bỏ qua khi hpa.enabled=true (HPA giữ số bản)
+  port: 3000
+  # rolling update: tạo thêm 1 pod mới trước, không tắt pod cũ nào khi pod mới chưa Ready
+  maxSurge: 1
+  maxUnavailable: 0
+  # readiness: pod chỉ nhận request khi /healthz trả 200 (Postgres + Redis đều trả lời)
+  readinessPath: /healthz
+  # liveness: chỉ hỏi "process còn sống không". Không gọi DB, để Postgres chậm không làm restart cả loạt pod
+  livenessPath: /metrics
+  resources:
+    requests:
+      cpu: 50m           # HPA tính % CPU dựa trên con số này
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+# Tự tăng giảm số bản api theo CPU (cần metrics-server, k3s có sẵn)
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPU: 50          # % của requests.cpu
+
+worker:
+  replicas: 1
+
+config:
+  baseUrl: http://localhost:8080
+
+db:
+  existingSecret: linkngan-db   # Secret có key "password", tạo ngoài chart (bài 5)
+  user: linkngan
+  name: linkngan
+  storage: 1Gi
+  storageClass: local-path
+
+redis:
+  image: redis:7-alpine
+
+ingress:
+  enabled: false
+  host: ""

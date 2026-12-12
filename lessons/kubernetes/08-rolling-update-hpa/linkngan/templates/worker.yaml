@@ -1,0 +1,38 @@
+{{- $name := include "linkngan.fullname" . -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}-worker
+  labels:
+    {{- include "linkngan.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.worker.replicas }}
+  selector:
+    matchLabels:
+      app: {{ $name }}-worker
+  template:
+    metadata:
+      labels:
+        app: {{ $name }}-worker
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      initContainers:
+        # chờ Postgres và Redis nhận kết nối rồi mới chạy app (app tạo bảng lúc khởi động)
+        - name: wait-db
+          image: busybox:1.37
+          command: ["sh", "-c", "until nc -z {{ $name }}-postgres 5432 && nc -z {{ $name }}-redis 6379; do echo cho postgres, redis...; sleep 2; done"]
+      containers:
+        - name: worker
+          image: {{ include "linkngan.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["node", "worker.js"]
+          envFrom:
+            - configMapRef:
+                name: {{ $name }}-config
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.db.existingSecret }}
+                  key: password

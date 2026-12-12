@@ -27,6 +27,7 @@ const post = (url) => fetch(`${base}/api/links`, { method: 'POST', body: JSON.st
 test('healthz: Postgres và Redis đều trả lời', async () => {
   const r = await fetch(`${base}/healthz`);
   assert.equal(r.status, 200);
+  assert.equal((await r.json()).version, 'dev');
 });
 
 test('tạo link: trả 201 và mã 6 ký tự', async () => {

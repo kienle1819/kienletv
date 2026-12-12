@@ -1,0 +1,65 @@
+# CI cho app linkngan (bài CI/CD 1): test với Postgres + Redis thật, rồi build image. Chưa đẩy image (bài 2).
+name: linkngan-ci
+on:
+  push:
+    paths: ['apps/linkngan/**', '.github/workflows/linkngan-ci.yml']
+  pull_request:
+    paths: ['apps/linkngan/**', '.github/workflows/linkngan-ci.yml']
+permissions:
+  contents: read
+concurrency:
+  group: linkngan-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/linkngan/api
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: linkngan
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: linkngan
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U linkngan"
+          --health-interval 2s --health-timeout 3s --health-retries 15
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s --health-timeout 3s --health-retries 15
+    env:
+      PGHOST: 127.0.0.1
+      PGPASSWORD: test
+      REDIS_URL: redis://127.0.0.1:6379
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/linkngan/api/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  build:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: apps/linkngan/api
+          push: false
+          tags: linkngan-api:ci-${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

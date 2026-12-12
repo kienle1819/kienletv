@@ -1,0 +1,104 @@
+# CI/CD cho app linkngan. Bài 1: test với Postgres + Redis thật, rồi build image.
+# Bài 2: push tag linkngan-vX.Y.Z thì đẩy image lên GHCR và tạo GitHub Release.
+name: linkngan-ci
+on:
+  push:
+    branches: ['**']
+    paths: ['apps/linkngan/**', '.github/workflows/linkngan-ci.yml']
+    tags: ['linkngan-v*.*.*']   # paths không áp dụng cho tag
+  pull_request:
+    paths: ['apps/linkngan/**', '.github/workflows/linkngan-ci.yml']
+permissions:
+  contents: read
+concurrency:
+  group: linkngan-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/linkngan/api
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: linkngan
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: linkngan
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U linkngan"
+          --health-interval 2s --health-timeout 3s --health-retries 15
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s --health-timeout 3s --health-retries 15
+    env:
+      PGHOST: 127.0.0.1
+      PGPASSWORD: test
+      REDIS_URL: redis://127.0.0.1:6379
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/linkngan/api/package-lock.json
+      - run: npm ci
+      - run: npm test
+
+  build:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/linkngan-api
+          tags: |
+            type=match,pattern=linkngan-v(\d+\.\d+\.\d+),group=1
+            type=match,pattern=linkngan-v(\d+\.\d+)\.\d+,group=1
+            type=sha
+      - if: github.ref_type == 'tag'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: apps/linkngan/api
+          push: ${{ github.ref_type == 'tag' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: APP_VERSION=${{ steps.meta.outputs.version }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  release:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      IMAGE: ghcr.io/${{ github.repository_owner }}/linkngan-api
+    steps:
+      - run: |
+          V="${GITHUB_REF_NAME#linkngan-v}"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --title "linkngan $V" --generate-notes \
+            --notes "Image: \`docker pull $IMAGE:$V\`"

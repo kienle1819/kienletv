@@ -30,6 +30,12 @@ test('healthz: Postgres và Redis đều trả lời', async () => {
   assert.equal((await r.json()).version, 'dev');
 });
 
+test('tạo link: bỏ dấu cách thừa quanh url', async () => {
+  const r = await post('  https://kubernetes.io  ');
+  assert.equal(r.status, 201);
+  assert.equal((await r.json()).url, 'https://kubernetes.io');
+});
+
 test('tạo link: trả 201 và mã 6 ký tự', async () => {
   const r = await post('https://kubernetes.io');
   assert.equal(r.status, 201);

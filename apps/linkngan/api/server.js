@@ -43,8 +43,8 @@ async function main() {
       }
 
       if (req.method === 'POST' && url.pathname === '/api/links') {
-        const { url: target } = await readJson(req);
-        if (!/^https?:\/\/\S+$/.test(target || '')) return send(res, 400, { error: 'url phải bắt đầu bằng http:// hoặc https://' });
+        const target = String((await readJson(req)).url || '').trim(); // dán link hay dính dấu cách
+        if (!/^https?:\/\/\S+$/.test(target)) return send(res, 400, { error: 'url phải bắt đầu bằng http:// hoặc https://' });
         const code = newCode();
         await pool.query('INSERT INTO links (code, url) VALUES ($1, $2)', [code, target]);
         metrics.created++;

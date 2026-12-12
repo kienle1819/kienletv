@@ -1,0 +1,30 @@
+# Giá trị mặc định. Đổi khi cài: --set api.replicas=3 hoặc -f values-prod.yaml
+
+image:
+  repository: linkngan-api
+  tag: ""                 # để trống = dùng appVersion trong Chart.yaml
+  pullPolicy: IfNotPresent
+
+api:
+  replicas: 2
+  port: 3000
+
+worker:
+  replicas: 1
+
+config:
+  baseUrl: http://localhost:8080
+
+db:
+  existingSecret: linkngan-db   # Secret có key "password", tạo ngoài chart (bài 5)
+  user: linkngan
+  name: linkngan
+  storage: 1Gi
+  storageClass: local-path
+
+redis:
+  image: redis:7-alpine
+
+ingress:
+  enabled: false
+  host: ""

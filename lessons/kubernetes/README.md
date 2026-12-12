@@ -8,3 +8,4 @@ Series Kubernetes của kênh KIEN LE TECH: đưa app [linkngan](../../apps/link
 | 2 | [Cài k3s trên VPS, dùng kubectl từ máy mình](02-cai-k3s) | sắp ra |
 | 3 | [Pod, Deployment, Service: chạy app linkngan](03-pod-deployment-service) | sắp ra |
 | 4 | [Ingress + HTTPS tự động: Traefik + cert-manager](04-ingress-https) | sắp ra |
+| 5 | [ConfigMap và Secret: cấu hình linkngan đúng cách](05-configmap-secret) | sắp ra |

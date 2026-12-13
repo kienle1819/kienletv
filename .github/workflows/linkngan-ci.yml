@@ -1,5 +1,6 @@
 # CI/CD cho app linkngan. Bài 1: test với Postgres + Redis thật, rồi build image.
 # Bài 2: push tag linkngan-vX.Y.Z thì đẩy image lên GHCR và tạo GitHub Release.
+# Bài 4 (GitOps): image cho cả amd64 + arm64; job deploy sửa tag trong repo cấu hình, Argo CD tự đồng bộ.
 name: linkngan-ci
 on:
   push:
@@ -75,10 +76,13 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - if: github.ref_type == 'tag'
+        uses: docker/setup-qemu-action@v4      # build arm64 trên runner amd64
       - uses: docker/setup-buildx-action@v4
       - uses: docker/build-push-action@v7
         with:
           context: apps/linkngan/api
+          platforms: ${{ github.ref_type == 'tag' && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
           push: ${{ github.ref_type == 'tag' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
@@ -102,3 +106,34 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
             --title "linkngan $V" --generate-notes \
             --notes "Image: \`docker pull $IMAGE:$V\`"
+
+  deploy:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write             # để commit vào main
+    concurrency:
+      group: linkngan-deploy      # hai tag cùng lúc: chạy lần lượt
+    env:
+      FILE: lessons/cicd/04-gitops/deploy/values.yaml
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Sửa tag image trong repo cấu hình
+        run: |
+          V="${GITHUB_REF_NAME#linkngan-v}"
+          V="$V" yq -i '.image.tag = strenv(V)' "$FILE"
+          git diff --quiet && { echo "tag đã là $V"; exit 0; }
+          git diff
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "deploy: linkngan $V"
+          # main có thể vừa có commit mới: rebase rồi push lại
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

@@ -1,0 +1,28 @@
+# Argo CD Application: chart linkngan (bài Kubernetes 7) + giá trị lấy từ repo cấu hình (deploy/values.yaml).
+# CI chỉ sửa deploy/values.yaml trong Git; Argo CD thấy Git đổi thì tự deploy. CI không cần quyền vào cluster.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: linkngan
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io/foreground
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/kienle1819/kienletv.git   # chart
+      targetRevision: main
+      path: lessons/kubernetes/07-helm-chart/linkngan
+      helm:
+        valueFiles:
+          - $config/lessons/cicd/04-gitops/deploy/values.yaml
+    - repoURL: https://github.com/kienle1819/kienletv.git   # repo cấu hình (ở đây: cùng repo, thư mục khác)
+      targetRevision: main
+      ref: config
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: linkngan
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true

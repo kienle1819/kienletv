@@ -2,4 +2,4 @@
 # Không sửa tay dòng tag: CI (job deploy trong .github/workflows/linkngan-ci.yml) sửa khi có tag linkngan-vX.Y.Z.
 image:
   repository: ghcr.io/kienle1819/linkngan-api
-  tag: "1.0.1"
+  tag: "1.0.2"

@@ -1,0 +1,29 @@
+# Argo CD Application: deploy chart linkngan (bài Kubernetes 7) từ repo GitHub vào namespace linkngan.
+# Chưa có syncPolicy: Argo CD chỉ so sánh Git với cluster, chạy `argocd app sync linkngan` mới deploy.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: linkngan
+  namespace: argocd
+  finalizers:
+    # xoá Application = xoá luôn tài nguyên nó tạo (không có dòng này: xoá Application, app vẫn chạy)
+    - resources-finalizer.argocd.argoproj.io/foreground
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/kienle1819/kienletv.git
+    targetRevision: main
+    path: lessons/kubernetes/07-helm-chart/linkngan
+    helm:
+      valuesObject:
+        image:
+          repository: linkngan-api
+          tag: "1.0"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: linkngan
+  # Bước 3: tự đồng bộ. Bỏ dấu # (hoặc: argocd app set linkngan --sync-policy automated --self-heal --auto-prune)
+  # syncPolicy:
+  #   automated:
+  #     selfHeal: true   # sửa tay trên cluster → Argo CD đưa về đúng Git
+  #     prune: true      # xoá khỏi Git → xoá khỏi cluster

@@ -7,3 +7,4 @@ Series CI/CD của kênh KIEN LE TECH: tự động test, build và deploy app [
 | 1 | [GitHub Actions CI: test, cache, build linkngan](01-github-actions-ci) | sắp ra |
 | 2 | [Phát hành phiên bản: semver, GitHub Release, GHCR](02-semver-release-ghcr) | sắp ra |
 | 3 | [Argo CD: cài và deploy app đầu tiên](03-argocd) | sắp ra |
+| 4 | [GitOps: CI sửa tag trong repo cấu hình, Argo CD tự đồng bộ](04-gitops) | sắp ra |

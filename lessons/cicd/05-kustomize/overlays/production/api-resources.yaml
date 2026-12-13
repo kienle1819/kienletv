@@ -1,0 +1,16 @@
+# Patch chỉ ghi phần khác: thêm requests/limits cho container api. Phần còn lại lấy từ base.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 256Mi

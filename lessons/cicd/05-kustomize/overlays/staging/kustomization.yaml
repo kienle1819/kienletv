@@ -1,0 +1,18 @@
+# Staging: 1 api, URL staging. CI (job deploy) sửa newTag ở đây mỗi khi có tag linkngan-vX.Y.Z.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: linkngan-staging
+resources:
+  - ../../base
+replicas:
+  - name: api
+    count: 1
+configMapGenerator:
+  - name: linkngan-config
+    behavior: merge
+    literals:
+      - BASE_URL=https://staging.linkngan.example
+images:
+  - name: linkngan-api
+    newName: ghcr.io/kienle1819/linkngan-api
+    newTag: "1.0.2"

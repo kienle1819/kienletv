@@ -1,0 +1,61 @@
+# Postgres cho linkngan chạy bằng StatefulSet, dữ liệu nằm trên PersistentVolumeClaim.
+# Pod tên cố định postgres-0, PVC tên cố định data-postgres-0: xoá pod, pod mới gắn lại đúng ổ cũ.
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  clusterIP: None            # headless: DNS trả thẳng IP của pod, có thêm tên postgres-0.postgres
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          env:
+            - name: POSTGRES_USER
+              value: linkngan
+            - name: POSTGRES_DB
+              value: linkngan
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: linkngan-db
+                  key: password
+            - name: PGDATA                       # thư mục con: tránh lỗi "directory exists but is not empty" (lost+found)
+              value: /var/lib/postgresql/data/pgdata
+          ports:
+            - containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "linkngan"]
+            periodSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: local-path             # StorageClass có sẵn trong k3s; cloud thì đổi theo nhà cung cấp
+        resources:
+          requests:
+            storage: 1Gi

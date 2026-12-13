@@ -1,6 +1,7 @@
 # CI/CD cho app linkngan. Bài 1: test với Postgres + Redis thật, rồi build image.
 # Bài 2: push tag linkngan-vX.Y.Z thì đẩy image lên GHCR và tạo GitHub Release.
 # Bài 4 (GitOps): image cho cả amd64 + arm64; job deploy sửa tag trong repo cấu hình, Argo CD tự đồng bộ.
+# Bài 5 (Kustomize): job deploy nâng luôn overlay staging; production do người nâng bằng commit.
 name: linkngan-ci
 on:
   push:
@@ -118,6 +119,7 @@ jobs:
       group: linkngan-deploy      # hai tag cùng lúc: chạy lần lượt
     env:
       FILE: lessons/cicd/04-gitops/deploy/values.yaml
+      STAGING: lessons/cicd/05-kustomize/overlays/staging/kustomization.yaml
     steps:
       - uses: actions/checkout@v7
         with:
@@ -126,6 +128,7 @@ jobs:
         run: |
           V="${GITHUB_REF_NAME#linkngan-v}"
           V="$V" yq -i '.image.tag = strenv(V)' "$FILE"
+          V="$V" yq -i '(.images[] | select(.name == "linkngan-api")).newTag = strenv(V)' "$STAGING"
           git diff --quiet && { echo "tag đã là $V"; exit 0; }
           git diff
           git config user.name "github-actions[bot]"

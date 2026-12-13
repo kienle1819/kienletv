@@ -1,0 +1,19 @@
+# Base: phần giống nhau giữa staging và production. Không ghi namespace, không ghi môi trường.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - api.yaml
+  - postgres.yaml
+  - redis.yaml
+configMapGenerator:
+  - name: linkngan-config        # tên thật có thêm hash: đổi nội dung → tên đổi → pod tự rollout
+    literals:
+      - PGHOST=postgres
+      - PGUSER=linkngan
+      - PGDATABASE=linkngan
+      - REDIS_URL=redis://redis:6379
+      - BASE_URL=http://localhost:8080
+images:
+  - name: linkngan-api
+    newName: ghcr.io/kienle1819/linkngan-api
+    newTag: "1.0.2"

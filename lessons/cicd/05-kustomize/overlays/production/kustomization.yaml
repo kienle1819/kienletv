@@ -1,0 +1,20 @@
+# Production: 3 api, có giới hạn CPU/RAM, URL thật. Lên bản mới = người sửa newTag ở đây và commit (sau khi staging ổn).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: linkngan-production
+resources:
+  - ../../base
+replicas:
+  - name: api
+    count: 3
+configMapGenerator:
+  - name: linkngan-config
+    behavior: merge
+    literals:
+      - BASE_URL=https://linkngan.example
+patches:
+  - path: api-resources.yaml
+images:
+  - name: linkngan-api
+    newName: ghcr.io/kienle1819/linkngan-api
+    newTag: "1.0.2"

@@ -1,0 +1,43 @@
+# Hai Application, cùng repo, khác thư mục overlay. Argo CD thấy kustomization.yaml thì tự chạy kustomize build.
+# Staging: CI sửa newTag. Production: người sửa newTag bằng một commit (đó là bước "duyệt lên production").
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: linkngan-staging
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io/foreground
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/kienle1819/kienletv.git
+    targetRevision: main
+    path: lessons/cicd/05-kustomize/overlays/staging
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: linkngan-staging
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true                 # xoá luôn ConfigMap cũ (tên có hash) khi cấu hình đổi
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: linkngan-production
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io/foreground
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/kienle1819/kienletv.git
+    targetRevision: main
+    path: lessons/cicd/05-kustomize/overlays/production
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: linkngan-production
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true

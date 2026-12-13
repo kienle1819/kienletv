@@ -1,0 +1,23 @@
+# Không có Ingress/service mesh: tỉ lệ traffic = tỉ lệ số pod sau Service api (5 pod, 1 pod mới ≈ 20%).
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: api
+spec:
+  replicas: 5
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: api
+  workloadRef:                      # lấy pod template từ Deployment api, rồi thu Deployment về 0
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api
+    scaleDown: progressively
+  strategy:
+    canary:
+      steps:
+        - setWeight: 20
+        - pause: {}                 # dừng hẳn, chờ người: kubectl argo rollouts promote api
+        - setWeight: 60
+        - pause: { duration: 30s }

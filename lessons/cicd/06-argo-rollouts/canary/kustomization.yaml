@@ -1,0 +1,14 @@
+# Canary: dùng lại base bài 5, thêm Rollout. Deployment api vẫn là nơi ghi image; Rollout đọc template từ nó.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: linkngan-canary
+resources:
+  - ../../05-kustomize/base
+  - rollout.yaml
+replicas:
+  - name: api            # Deployment api giữ 0 pod: Rollout mới là nơi chạy pod. Bỏ dòng này thì apply -k đặt lại 2 pod từ base
+    count: 0
+images:
+  - name: linkngan-api
+    newName: ghcr.io/kienle1819/linkngan-api
+    newTag: "1.0.2"

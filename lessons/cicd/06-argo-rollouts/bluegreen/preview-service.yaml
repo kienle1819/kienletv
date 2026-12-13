@@ -1,0 +1,11 @@
+# Service phụ để kiểm tra bản mới trước khi chuyển traffic. Argo Rollouts tự thêm selector theo phiên bản.
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-preview
+spec:
+  selector:
+    app: api
+  ports:
+    - port: 80
+      targetPort: 3000

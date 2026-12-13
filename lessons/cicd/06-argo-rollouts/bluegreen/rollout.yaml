@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: api
+spec:
+  replicas: 3
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: api
+  workloadRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api
+    scaleDown: progressively
+  strategy:
+    blueGreen:
+      activeService: api            # người dùng vào đây
+      previewService: api-preview   # bản mới chờ kiểm tra ở đây
+      autoPromotionEnabled: false   # chuyển traffic chỉ khi promote
+      scaleDownDelaySeconds: 30     # giữ bản cũ 30 giây sau khi chuyển, để lùi nhanh

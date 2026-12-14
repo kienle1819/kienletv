@@ -3,6 +3,7 @@
 # Bài 4 (GitOps): image cho cả amd64 + arm64; job deploy sửa tag trong repo cấu hình, Argo CD tự đồng bộ.
 # Bài 5 (Kustomize): job deploy nâng luôn overlay staging; production do người nâng bằng commit.
 # DevSecOps 1: job quality quét bằng SonarQube; Quality Gate FAILED thì không build, không deploy.
+# DevSecOps 2: job secrets quét toàn bộ lịch sử Git bằng gitleaks; lộ bí mật thì không build.
 name: linkngan-ci
 on:
   push:
@@ -84,8 +85,26 @@ jobs:
         working-directory: apps/linkngan/api
         run: npx -y @sonar/scan
 
+  secrets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # cần cả lịch sử: bí mật đã xoá vẫn nằm trong commit cũ
+      - name: Cài gitleaks (kiểm tra checksum)
+        env:
+          V: 8.30.1
+        working-directory: /tmp
+        run: |
+          curl -sSLO "https://github.com/gitleaks/gitleaks/releases/download/v${V}/gitleaks_${V}_linux_x64.tar.gz"
+          curl -sSLO "https://github.com/gitleaks/gitleaks/releases/download/v${V}/gitleaks_${V}_checksums.txt"
+          sha256sum -c --ignore-missing "gitleaks_${V}_checksums.txt"
+          tar -xzf "gitleaks_${V}_linux_x64.tar.gz" gitleaks
+      - run: /tmp/gitleaks git --redact -v .
+
   build:
-    needs: [test, quality]
+    needs: [test, quality, secrets]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

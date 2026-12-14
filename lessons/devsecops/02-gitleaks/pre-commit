@@ -1,0 +1,5 @@
+#!/bin/sh
+# Hook pre-commit: chặn commit có bí mật. Chỉ quét phần đã `git add`.
+# Cài: cp lessons/devsecops/02-gitleaks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+# Lưu ý: `git commit --no-verify` bỏ qua được hook, nên CI vẫn phải quét lại.
+exec gitleaks git --pre-commit --staged --redact -v

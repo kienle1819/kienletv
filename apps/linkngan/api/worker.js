@@ -8,7 +8,7 @@ async function main() {
   process.on('SIGTERM', () => { stopping = true; });
   console.log('worker started');
 
-  while (!stopping) {
+  while (!stopping) { // NOSONAR: stopping đổi trong handler SIGTERM, chạy được vì vòng lặp có await
     const item = await queue.brPop('clicks', 5); // chờ tối đa 5 giây rồi kiểm tra lại cờ dừng
     if (!item) continue;
     await pool.query('UPDATE links SET clicks = clicks + 1 WHERE code = $1', [item.element]);

@@ -2,6 +2,7 @@
 # Bài 2: push tag linkngan-vX.Y.Z thì đẩy image lên GHCR và tạo GitHub Release.
 # Bài 4 (GitOps): image cho cả amd64 + arm64; job deploy sửa tag trong repo cấu hình, Argo CD tự đồng bộ.
 # Bài 5 (Kustomize): job deploy nâng luôn overlay staging; production do người nâng bằng commit.
+# DevSecOps 1: job quality quét bằng SonarQube; Quality Gate FAILED thì không build, không deploy.
 name: linkngan-ci
 on:
   push:
@@ -52,10 +53,39 @@ jobs:
           cache: npm
           cache-dependency-path: apps/linkngan/api/package-lock.json
       - run: npm ci
-      - run: npm test
+      - run: npm run test:coverage
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lcov
+          path: apps/linkngan/api/lcov.info
+
+  quality:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      sonarqube:                  # server tạm, chỉ sống trong job này
+        image: sonarqube:community
+        ports: ['9000:9000']
+    env:
+      SONAR_HOST_URL: http://localhost:9000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          name: lcov
+          path: apps/linkngan/api
+      - name: Chuẩn bị SonarQube (mật khẩu ngẫu nhiên, gate xét toàn bộ code, token)
+        run: bash lessons/devsecops/01-sonarqube/sonar-setup.sh
+      - name: Quét và chờ Quality Gate
+        working-directory: apps/linkngan/api
+        run: npx -y @sonar/scan
 
   build:
-    needs: test
+    needs: [test, quality]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

@@ -28,7 +28,7 @@ async function main() {
 
   http.createServer(async (req, res) => {
     metrics.requests++;
-    const url = new URL(req.url, 'http://x');
+    const url = new URL(req.url, 'http://x'); // NOSONAR: base giả để tách path, không gọi ra ngoài
     try {
       if (req.method === 'GET' && url.pathname === '/healthz') {
         await pool.query('SELECT 1');
@@ -80,4 +80,5 @@ async function main() {
   }).listen(PORT, () => console.log(`api listening on ${PORT}`));
 }
 
+process.on('SIGTERM', () => process.exit(0)); // thoát êm: Kubernetes gửi SIGTERM, và coverage của test chỉ được ghi khi thoát bình thường
 main().catch((e) => { console.error(e); process.exit(1); });

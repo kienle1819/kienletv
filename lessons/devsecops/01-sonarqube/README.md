@@ -111,6 +111,18 @@ Job `quality` trong `.github/workflows/linkngan-ci.yml` nằm giữa `test` và 
 2. `quality` bật `sonarqube:community` làm service container, chạy `sonar-setup.sh` (token ghi vào `GITHUB_ENV` và được che trong log), rồi `npx @sonar/scan`.
 3. `build` có `needs: [test, quality]`: gate FAILED thì không build image, không release, không deploy.
 
+Chạy thật trên GitHub Actions ngày 14/12/2026 (runner ubuntu-24.04):
+
+| | main (code tốt) | nhánh thử, mật khẩu viết cứng |
+|---|---|---|
+| test (kèm coverage) | 21 giây | 18 giây |
+| quality: bật SonarQube (Initialize containers) | 14 giây | 29 giây |
+| quality: `sonar-setup.sh` (chờ UP + cấu hình) | 27 giây | 41 giây |
+| quality: quét + chờ gate | 20 giây, **PASSED** | 23 giây, **FAILED** |
+| build | 37 giây, chạy | **bỏ qua** (skipped) |
+
+Cả job quality mất khoảng 1 phút rưỡi. Token SonarQube trong log hiện là `***`.
+
 Server có lưu lịch sử (dùng chung cho cả team) thì gate "code mới" mới phát huy; khi đó chạy SonarQube trên một máy riêng,
 có Postgres, và đặt `SONAR_HOST_URL` + `SONAR_TOKEN` trong Secrets của repo.
 

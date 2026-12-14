@@ -1,2 +1,6 @@
 .env
 node_modules/
+
+# Terraform state chứa mật khẩu dạng chữ thường, không bao giờ commit
+*.tfstate
+*.tfstate.*

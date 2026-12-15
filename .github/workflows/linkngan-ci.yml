@@ -8,10 +8,10 @@ name: linkngan-ci
 on:
   push:
     branches: ['**']
-    paths: ['apps/linkngan/**', '.github/workflows/linkngan-ci.yml']
+    paths: ['apps/linkngan/**', 'lessons/devsecops/03-trivy-checkov/**', '.github/workflows/linkngan-ci.yml']
     tags: ['linkngan-v*.*.*']   # paths không áp dụng cho tag
   pull_request:
-    paths: ['apps/linkngan/**', '.github/workflows/linkngan-ci.yml']
+    paths: ['apps/linkngan/**', 'lessons/devsecops/03-trivy-checkov/**', '.github/workflows/linkngan-ci.yml']
 permissions:
   contents: read
 concurrency:
@@ -103,8 +103,33 @@ jobs:
           tar -xzf "gitleaks_${V}_linux_x64.tar.gz" gitleaks
       - run: /tmp/gitleaks git --redact -v .
 
+  iac:
+    # quét Helm chart: securityContext, resources, probe... lỗi HIGH/CRITICAL thì dừng
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: lessons/devsecops/03-trivy-checkov
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cài Trivy (kiểm tra checksum)
+        env:
+          V: 0.77.0
+        working-directory: /tmp
+        run: |
+          curl -sSLO "https://github.com/aquasecurity/trivy/releases/download/v${V}/trivy_${V}_Linux-64bit.tar.gz"
+          curl -sSLO "https://github.com/aquasecurity/trivy/releases/download/v${V}/trivy_${V}_checksums.txt"
+          sha256sum -c --ignore-missing "trivy_${V}_checksums.txt"
+          tar -xzf "trivy_${V}_Linux-64bit.tar.gz" trivy
+      - name: Trivy
+        run: /tmp/trivy config --ignorefile .trivyignore --severity HIGH,CRITICAL --exit-code 1 linkngan
+      - name: Checkov
+        run: |
+          pipx install checkov==3.4.15
+          checkov -d linkngan --config-file .checkov.yaml --compact
+
   build:
-    needs: [test, quality, secrets]
+    needs: [test, quality, secrets, iac]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

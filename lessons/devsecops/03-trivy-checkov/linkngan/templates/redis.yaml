@@ -1,0 +1,56 @@
+{{- $name := include "linkngan.fullname" . -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}-redis
+  labels:
+    {{- include "linkngan.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ $name }}-redis
+  template:
+    metadata:
+      labels:
+        app: {{ $name }}-redis
+    spec:
+      {{- include "linkngan.podSecurity" .Values.uid.redis | nindent 6 }}
+      containers:
+        - name: redis
+          image: {{ .Values.redis.image }}
+          {{- include "linkngan.containerSecurity" . | nindent 10 }}
+          ports:
+            - containerPort: 6379
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          {{- with .Values.redis.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          # ổ gốc chỉ đọc: Redis lưu dump.rdb vào /data, thiếu chỗ ghi thì lần lưu đầu lỗi và Redis từ chối lệnh ghi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}-redis
+  labels:
+    {{- include "linkngan.labels" . | nindent 4 }}
+spec:
+  selector:
+    app: {{ $name }}-redis
+  ports:
+    - port: 6379

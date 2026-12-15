@@ -1,0 +1,6 @@
+# Bỏ qua có lý do (DevSecOps 3). Mỗi dòng: ID + lý do, xem lại khi đổi image.
+# UID/GID 70, 999, 1000 là user có sẵn trong image postgres, redis, node: không phải root, đổi số cần build lại image
+KSV-0020
+KSV-0021
+# chart không ghi namespace; namespace chọn lúc cài: helm install -n <ns>
+KSV-0110

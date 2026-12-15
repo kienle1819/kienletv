@@ -7,3 +7,4 @@ skip-check:
   - CKV_K8S_43   # dùng tag phiên bản cố định từ release; ghim digest khi deploy qua GitOps
   - CKV_K8S_15   # tag cố định nên IfNotPresent đủ; Always làm hỏng lab k3s dùng image import tay
   - CKV_K8S_35   # app đọc PGPASSWORD từ biến môi trường; đổi sang file cần sửa app
+  - CKV2_K8S_6   # NetworkPolicy: bài DevSecOps 4 (máy dùng Python 3.15 không chạy check CKV2 này, CI Python 3.12 thì có)

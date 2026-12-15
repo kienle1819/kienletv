@@ -7,7 +7,7 @@ set -euo pipefail
 URL=${SONAR_HOST_URL:-http://localhost:9000}
 KEY=${SONAR_PROJECT:-linkngan-api}
 
-for i in $(seq 1 90); do
+for _ in $(seq 1 90); do
   curl -fs "$URL/api/system/status" | grep -q '"status":"UP"' && break
   sleep 2
 done

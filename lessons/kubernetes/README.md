@@ -12,3 +12,4 @@ Series Kubernetes của kênh KIEN LE TECH: đưa app [linkngan](../../apps/link
 | 6 | [Lưu dữ liệu: PVC, Postgres bằng StatefulSet](06-pvc-statefulset) | sắp ra |
 | 7 | [Đóng gói linkngan bằng Helm chart](07-helm-chart) | sắp ra |
 | 8 | [Rolling update, probe, HPA và rollback](08-rolling-update-hpa) | sắp ra |
+| 9 | [Pod: init container, native sidecar, CrashLoopBackOff](09-pod-init-sidecar) | (ebook, chương 5) |

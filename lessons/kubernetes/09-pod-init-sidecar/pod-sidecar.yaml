@@ -1,0 +1,29 @@
+# Pod có init container, native sidecar và container chính dùng chung một volume emptyDir.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: app-co-sidecar
+  labels:
+    app: app-co-sidecar
+spec:
+  volumes:
+    - name: logs
+      emptyDir: {}                 # thư mục tạm, sống cùng Pod
+  initContainers:
+    - name: cho-redis              # chạy xong mới tới container sau
+      image: busybox:1.37
+      command: ["sh", "-c", "until nc -z redis 6379; do echo 'chờ redis...'; sleep 2; done"]
+    - name: log-shipper            # native sidecar: init container có restartPolicy: Always
+      image: busybox:1.37
+      restartPolicy: Always
+      command: ["sh", "-c", "touch /logs/app.log; tail -F /logs/app.log"]
+      volumeMounts:
+        - name: logs
+          mountPath: /logs
+  containers:
+    - name: app
+      image: busybox:1.37
+      command: ["sh", "-c", "while true; do echo \"$(date +%T) xử lý 1 request\" >> /logs/app.log; sleep 5; done"]
+      volumeMounts:
+        - name: logs
+          mountPath: /logs

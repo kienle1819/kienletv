@@ -73,5 +73,5 @@ kubectl delete secret linkngan-db
 | `CreateContainerConfigError`, `secret "linkngan-db" not found` | chưa tạo Secret (hoặc khác namespace) | tạo Secret; kubelet tự thử lại |
 | `CreateContainerConfigError`, `couldn't find key pass in Secret …` | `secretKeyRef.key` sai tên | `kubectl describe secret linkngan-db` xem tên key |
 | Sửa ConfigMap/Secret mà app không đổi | biến môi trường chỉ đọc lúc container khởi động | `kubectl rollout restart deploy/<tên>` |
-| Thiếu biến môi trường dù key có trong ConfigMap | key có `-` hoặc `.` không thành tên biến hợp lệ | dùng chữ hoa + `_` |
+| App không đọc được biến `base-url` dù `printenv` có | k8s mới vẫn tạo biến cho key có `-`/`.`, nhưng shell và nhiều thư viện không đọc được tên đó | dùng chữ hoa + `_` |
 | Mật khẩu bị cắt mất ký tự | shell hiểu `$`, `!`… | bọc trong nháy đơn `'…'` |

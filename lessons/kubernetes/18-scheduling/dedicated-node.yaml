@@ -1,0 +1,39 @@
+# Node agent-2 dành riêng cho database:
+#   kubectl label node k3s-ebook-agent-2 dedicated=db
+#   kubectl taint node k3s-ebook-agent-2 dedicated=db:NoSchedule
+# Toleration: ĐƯỢC PHÉP chạy trên node có taint. Node affinity: PHẢI chạy trên node có nhãn. Cần cả hai.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: xep-lich
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: db
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      terminationGracePeriodSeconds: 1
+      tolerations:
+        - key: dedicated
+          operator: Equal
+          value: db
+          effect: NoSchedule
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: dedicated
+                    operator: In
+                    values: ["db"]
+      containers:
+        - name: db
+          image: busybox:1.37
+          command: ["sleep", "infinity"]
+          resources:
+            requests: { cpu: 10m, memory: 8Mi }

@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: linkngan
+resources:
+  - ../../base
+replicas:
+  - name: api
+    count: 3
+images:
+  - name: linkngan-api
+    newTag: "1.0"                 # CI sửa dòng này: kustomize edit set image linkngan-api=linkngan-api:1.1
+configMapGenerator:
+  - name: linkngan-config
+    behavior: merge
+    literals:
+      - BASE_URL=https://link.example.com
+patches:
+  - target:
+      kind: Deployment
+      name: api
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/memory
+        value: 256Mi

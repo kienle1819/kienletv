@@ -1,0 +1,36 @@
+# 6 bản rải đều 3 node: chênh lệch số Pod giữa 2 node bất kỳ không quá 1.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: xep-lich
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: xep-lich
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      terminationGracePeriodSeconds: 1
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname   # mỗi node là một "vùng"; trên cloud dùng topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule      # ScheduleAnyway = chỉ cố gắng
+          nodeTaintsPolicy: Honor               # bỏ qua node có taint mà Pod không chịu được; mặc định Ignore = vẫn tính node đó
+          labelSelector:
+            matchLabels:
+              app: web
+      containers:
+        - name: web
+          image: busybox:1.37
+          command: ["sleep", "infinity"]
+          resources:
+            requests: { cpu: 10m, memory: 8Mi }

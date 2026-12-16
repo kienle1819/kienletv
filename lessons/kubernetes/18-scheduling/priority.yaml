@@ -1,0 +1,39 @@
+# PriorityClass: khi cluster hết chỗ, Pod ưu tiên cao được đuổi (preempt) Pod ưu tiên thấp.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: thap
+value: 1000
+description: "Việc chạy nền, bị đuổi trước"
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: cao
+value: 100000
+description: "Dịch vụ chính"
+---
+# 3 Pod "lấp đầy", mỗi Pod xin 1500m CPU: mỗi node (2 CPU) chỉ chứa được 1.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lap-day
+  namespace: xep-lich
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: lap-day
+  template:
+    metadata:
+      labels:
+        app: lap-day
+    spec:
+      priorityClassName: thap
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: app
+          image: busybox:1.37
+          command: ["sleep", "infinity"]
+          resources:
+            requests: { cpu: 1500m, memory: 8Mi }

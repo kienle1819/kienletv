@@ -1,0 +1,30 @@
+# PVC 100Mi + Pod ghi file vào đó. Xoá Pod, tạo lại: file còn nguyên, và Pod mới bị ghim vào đúng node có ổ.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: du-lieu
+  namespace: linkngan
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 100Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ghi-file
+  namespace: linkngan
+spec:
+  containers:
+    - name: ghi
+      image: busybox:1.37
+      command: ["sh", "-c", "date >> /data/nhat-ky.txt; cat /data/nhat-ky.txt; sleep 3600"]
+      volumeMounts:
+        - name: du-lieu
+          mountPath: /data
+  volumes:
+    - name: du-lieu
+      persistentVolumeClaim:
+        claimName: du-lieu

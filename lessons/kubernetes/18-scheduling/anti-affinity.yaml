@@ -1,0 +1,30 @@
+# Bắt buộc mỗi node tối đa 1 bản. 4 bản trên 3 node: bản thứ 4 Pending.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: moi-node-mot-ban
+  namespace: xep-lich
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: moi-node-mot-ban
+  template:
+    metadata:
+      labels:
+        app: moi-node-mot-ban
+    spec:
+      terminationGracePeriodSeconds: 1
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - topologyKey: kubernetes.io/hostname
+              labelSelector:
+                matchLabels:
+                  app: moi-node-mot-ban
+      containers:
+        - name: app
+          image: busybox:1.37
+          command: ["sleep", "infinity"]
+          resources:
+            requests: { cpu: 10m, memory: 8Mi }

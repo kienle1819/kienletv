@@ -1,0 +1,13 @@
+# Bật Gateway API cho Traefik có sẵn của k3s (mặc định chỉ bật Ingress).
+# Đặt file vào /var/lib/rancher/k3s/server/manifests/ hoặc kubectl apply; k3s tự chạy lại Helm chart Traefik.
+
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    providers:
+      kubernetesGateway:
+        enabled: true

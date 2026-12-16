@@ -1,0 +1,12 @@
+# Khi drain node (bảo trì, nâng cấp), mỗi lúc chỉ được đuổi tối đa 1 pod api.
+# Chỉ áp dụng cho "voluntary disruption" (drain, xoá qua Eviction API), không cứu được khi node chết.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: linkngan-api
+  namespace: lk
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: linkngan-api

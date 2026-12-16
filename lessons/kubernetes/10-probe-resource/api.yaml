@@ -1,0 +1,118 @@
+# api + worker của linkngan, thêm probe, resources và chiến lược rolling update (so với bài 5).
+# Namespace linkngan; ConfigMap linkngan-config và Secret linkngan-db tạo trước như bài 5.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: linkngan
+  labels:
+    app: api
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1            # tạo thêm 1 pod mới trước
+      maxUnavailable: 0      # không tắt pod cũ khi pod mới chưa Ready
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: api
+          image: linkngan-api:1.0
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef:
+                name: linkngan-config
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: linkngan-db
+                  key: password
+          ports:
+            - name: http
+              containerPort: 3000
+          startupProbe:          # cho app tối đa 30 x 2s = 60s để khởi động; trong lúc đó 2 probe kia chưa chạy
+            httpGet:
+              path: /metrics
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:        # /healthz hỏi cả Postgres và Redis: lỗi thì rút pod khỏi Service, KHÔNG restart
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:         # /metrics chỉ hỏi "process còn sống không": lỗi 3 lần liền thì restart container
+            httpGet:
+              path: /metrics
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests:            # scheduler dựa vào đây để chọn node; HPA tính % CPU theo con số này
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m          # vượt thì bị bóp CPU (throttle), không bị giết
+              memory: 128Mi      # vượt thì bị giết (OOMKilled)
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: linkngan
+  labels:
+    app: api
+spec:
+  selector:
+    app: api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: linkngan
+  labels:
+    app: worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+        - name: worker
+          image: linkngan-api:1.0
+          imagePullPolicy: Never
+          command: ["node", "worker.js"]
+          envFrom:
+            - configMapRef:
+                name: linkngan-config
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: linkngan-db
+                  key: password
+          resources:
+            requests:
+              cpu: 20m
+              memory: 48Mi
+            limits:
+              memory: 96Mi

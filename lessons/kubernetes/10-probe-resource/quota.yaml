@@ -1,0 +1,29 @@
+# Giới hạn cho cả Namespace linkngan: LimitRange đặt mặc định cho container thiếu resources,
+# ResourceQuota chặn tổng tài nguyên cả Namespace.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: mac-dinh
+  namespace: linkngan
+spec:
+  limits:
+    - type: Container
+      defaultRequest:        # container không ghi requests thì nhận giá trị này
+        cpu: 50m
+        memory: 64Mi
+      default:               # container không ghi limits thì nhận giá trị này
+        memory: 256Mi
+      max:
+        memory: 1Gi
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: tong
+  namespace: linkngan
+spec:
+  hard:
+    requests.cpu: "1"
+    requests.memory: 1Gi
+    limits.memory: 2Gi
+    pods: "20"

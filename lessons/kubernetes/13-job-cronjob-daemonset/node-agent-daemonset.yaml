@@ -1,0 +1,27 @@
+# DaemonSet: mỗi node một Pod. Ví dụ giả lập agent đọc thông tin node (thực tế: Fluent Bit, node-exporter, CNI).
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-agent
+  namespace: linkngan
+spec:
+  selector:
+    matchLabels:
+      app: node-agent
+  template:
+    metadata:
+      labels:
+        app: node-agent
+    spec:
+      containers:
+        - name: agent
+          image: busybox:1.37
+          command: ["sh", "-c", "echo \"agent trên node $NODE_NAME\"; while true; do sleep 3600; done"]
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName   # Downward API: tên node đang chạy Pod
+          resources:
+            requests: { cpu: 5m, memory: 8Mi }
+            limits: { memory: 32Mi }

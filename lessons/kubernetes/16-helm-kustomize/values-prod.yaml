@@ -1,0 +1,5 @@
+# Giá trị production cho chart linkngan (bài 7). Luôn chạy: helm upgrade --install linkngan ../07-helm-chart/linkngan -f values-prod.yaml
+api:
+  replicas: 3
+config:
+  baseUrl: https://link.example.com

@@ -13,3 +13,10 @@ Series Kubernetes của kênh KIEN LE TECH: đưa app [linkngan](../../apps/link
 | 7 | [Đóng gói linkngan bằng Helm chart](07-helm-chart) | sắp ra |
 | 8 | [Rolling update, probe, HPA và rollback](08-rolling-update-hpa) | sắp ra |
 | 9 | [Pod: init container, native sidecar, CrashLoopBackOff](09-pod-init-sidecar) | (ebook, chương 5) |
+| 10 | [Probe và resources: liveness, readiness, requests/limits, quota](10-probe-resource) | (ebook, chương 10) |
+| 11 | [Storage: PV, PVC, StorageClass](11-storage) | (ebook, chương 11) |
+| 13 | [Job, CronJob, DaemonSet](13-job-cronjob-daemonset) | (ebook, chương 13) |
+| 15 | [Gateway API trên k3s với Traefik](15-gateway-api) | (ebook, chương 15) |
+| 16 | [Helm và Kustomize](16-helm-kustomize) | (ebook, chương 16) |
+| 17 | [HPA, PodDisruptionBudget và drain node](17-hpa-pdb) | (ebook, chương 17) |
+| 18 | [Scheduling: affinity, taint, topology spread, PriorityClass](18-scheduling) | (ebook, chương 18) |

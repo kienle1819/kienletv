@@ -1,0 +1,82 @@
+# Canary: bản api-v2 chạy song song, nhận 10% traffic, hoặc 100% nếu request có header x-canary: "1".
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-v2
+  namespace: linkngan
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api-v2                # nhãn khác "api" để Service api không chọn nhầm
+  template:
+    metadata:
+      labels:
+        app: api-v2
+    spec:
+      containers:
+        - name: api
+          image: linkngan-api:1.0
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef:
+                name: linkngan-config
+          env:
+            - name: APP_VERSION
+              value: v2
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: linkngan-db
+                  key: password
+          ports:
+            - name: http
+              containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-v2
+  namespace: linkngan
+spec:
+  selector:
+    app: api-v2
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: api
+  namespace: linkngan
+spec:
+  parentRefs:
+    - name: web
+      namespace: ha-tang
+      sectionName: https
+  hostnames:
+    - link.172-18-0-2.sslip.io
+  rules:
+    - matches:                   # rule cụ thể hơn được ưu tiên: có header x-canary: 1 -> luôn vào v2
+        - headers:
+            - name: x-canary
+              value: "1"
+      backendRefs:
+        - name: api-v2
+          port: 80
+    - backendRefs:               # còn lại chia 90/10
+        - name: api
+          port: 80
+          weight: 90
+        - name: api-v2
+          port: 80
+          weight: 10

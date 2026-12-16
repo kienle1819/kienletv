@@ -1,0 +1,18 @@
+# Container ăn RAM không giới hạn (tail /dev/zero giữ cả "dòng" vô tận trong bộ nhớ), limit 32Mi: bị OOMKilled.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: an-ram
+  namespace: linkngan
+spec:
+  restartPolicy: Never
+  containers:
+    - name: an-ram
+      image: busybox:1.37
+      command: ["tail", "/dev/zero"]
+      resources:
+        requests:
+          memory: 16Mi
+          cpu: 10m
+        limits:
+          memory: 32Mi

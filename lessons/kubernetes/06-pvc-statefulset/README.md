@@ -47,7 +47,7 @@ kubectl apply -f postgres.yaml                # dữ liệu vẫn nguyên
 ```
 Dữ liệu nằm trên node, ở `/var/lib/rancher/k3s/storage/<pv>_default_data-postgres-0`:
 ```bash
-kubectl get pv -o jsonpath='{.items[0].spec.local.path}'
+kubectl get pv -o jsonpath='{.items[0].spec.hostPath.path}'
 ```
 `local-path` gắn PV vào một node (`nodeAffinity`): node đó chết là mất dữ liệu. Vì vậy cần backup.
 

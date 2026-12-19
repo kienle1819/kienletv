@@ -8,10 +8,10 @@ name: linkngan-ci
 on:
   push:
     branches: ['**']
-    paths: ['apps/linkngan/**', 'lessons/devsecops/04-rbac-networkpolicy/**', '.github/workflows/linkngan-ci.yml']
+    paths: ['apps/linkngan/**', 'lessons/devsecops/04-rbac-networkpolicy/**', 'lessons/devsecops/05-sealed-secrets/**', '.gitleaks.toml', '.github/workflows/linkngan-ci.yml']
     tags: ['linkngan-v*.*.*']   # paths không áp dụng cho tag
   pull_request:
-    paths: ['apps/linkngan/**', 'lessons/devsecops/04-rbac-networkpolicy/**', '.github/workflows/linkngan-ci.yml']
+    paths: ['apps/linkngan/**', 'lessons/devsecops/04-rbac-networkpolicy/**', 'lessons/devsecops/05-sealed-secrets/**', '.gitleaks.toml', '.github/workflows/linkngan-ci.yml']
 permissions:
   contents: read
 concurrency:

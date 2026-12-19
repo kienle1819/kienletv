@@ -141,4 +141,4 @@ kubectl delete ns app
 ```
 
 ## Tiếp theo
-Bài 5: Sealed Secrets, giữ Secret an toàn ngay trong Git thay vì tạo tay bằng `kubectl create secret`.
+Bài 5: [Sealed Secrets](../05-sealed-secrets), giữ Secret an toàn ngay trong Git thay vì tạo tay bằng `kubectl create secret`.

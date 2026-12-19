@@ -1,0 +1,11 @@
+# DevSecOps 5: giữ toàn bộ luật mặc định, chỉ bỏ qua bản mã của SealedSecret.
+# encryptedData được mã hoá bằng khoá công khai của controller: không có khoá riêng thì không giải được.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "SealedSecret encryptedData (bản mã, bắt đầu bằng Ag)"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)sealed/[^/]+\.ya?ml$''']
+regexes = ['''^Ag[A-Za-z0-9+/]{200,}={0,2}$''']

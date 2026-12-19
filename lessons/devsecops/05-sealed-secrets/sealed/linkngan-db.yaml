@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: linkngan-db
+  namespace: demo5
+spec:
+  encryptedData:
+    password: AgAv6uINSLqGvwz603CK6VsA5yLd3os4chuHMTeg/+tsa1//pBqnC+4+L6AROd6R6j889d1t91AILIA57hMX254EIasxSYPlfZm6H5dYXUGMfJ0hJqQXXfRSzf6N9hT36br16kQEHxaYA0/7MNdwfEQsisnQgIlZrv/ykWV3gBMe87eNX58Muu4ZvzH+54m5CohAyqVAdfmUsBuSdHhslhGI6sYEmSzIKNkB59mvHkjHfG+O+fOLB8qWRHPvtaOUx5tGjCHj8dFP3UwjZE9tv2xY5+88vy9X2xL0vIvSgAXaDCKHPVPBHrVXI45acoobsbMyjzzBKujlhr3BYKJnSS+wwjQd2RT52zVjn86RSk17lffZjt/uSnYnT3KerJth5kBt6eTAgMdqJ72kjBF4T1CuDIWgsKuuhj6h9gqy8GH9YoRy2V6HzUI8QVzFwV0NV9c26UcThbdnpC96F8K7Y/MYFuoCEsj5Qcq/bV8Lj7ErBchSfbHoGQpoy2utuYjlNl/fGA2hftkHcNZxV+Jst+1vioKSyhJuZgKL4139FTsYVK1B0y4tRrNqSaPwi/ja+80o1vtREDdYC62NrL9oUoM9KbReIH3Ys66g21OaGSsDYE2f4oXgareAgSq9v84UEAT40aW5VCx6WW6opqP6e52e2wOLR4oXVf1d2a7kyhuJPAO1TPFl3OM8cMNlR5fmCt5l1eLR9/704WwBRX+bLw==
+  template:
+    metadata:
+      name: linkngan-db
+      namespace: demo5

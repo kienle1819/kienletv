@@ -1,0 +1,54 @@
+# Tài khoản cho CI deploy chart linkngan vào namespace app.
+# Đủ quyền cho `HELM_DRIVER=configmap helm upgrade --install --wait`, không hơn:
+# - không có quyền nào trên Secret (mật khẩu DB nằm ở đó)
+# - không exec vào pod, không đụng namespace khác, không tạo Role/RoleBinding
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ci-deployer
+  namespace: app
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: ci-deployer
+  namespace: app
+rules:
+  # Những gì chart tạo ra. delete: helm upgrade xoá thứ đã bỏ khỏi chart
+  - apiGroups: ["apps"]
+    resources: [deployments, statefulsets]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: [""]
+    resources: [services, serviceaccounts]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: ["networking.k8s.io"]
+    resources: [networkpolicies, ingresses]
+    verbs: [get, list, watch, create, update, patch, delete]
+  - apiGroups: ["autoscaling"]
+    resources: [horizontalpodautoscalers]
+    verbs: [get, list, watch, create, update, patch, delete]
+  # ConfigMap: của chart, và lịch sử release khi chạy HELM_DRIVER=configmap
+  - apiGroups: [""]
+    resources: [configmaps]
+    verbs: [get, list, watch, create, update, patch, delete]
+  # Chỉ đọc: --wait cần xem ReplicaSet và Pod để biết rollout xong chưa
+  - apiGroups: ["apps"]
+    resources: [replicasets]
+    verbs: [get, list, watch]
+  - apiGroups: [""]
+    resources: [pods, events]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ci-deployer
+  namespace: app
+subjects:
+  - kind: ServiceAccount
+    name: ci-deployer
+    namespace: app
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ci-deployer

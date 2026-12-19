@@ -1,0 +1,92 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- $name := include "linkngan.fullname" . -}}
+# 1. Chặn hết vào/ra cho mọi pod trong namespace, rồi mở từng đường bên dưới
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-default-deny
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+{{- if .Values.networkPolicy.allowDns }}
+---
+# 2. Cho mọi pod hỏi DNS (CoreDNS trong kube-system). Thiếu rule này thì "linkngan-postgres" không phân giải được
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-allow-dns
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - {protocol: UDP, port: 53}
+        - {protocol: TCP, port: 53}
+{{- end }}
+---
+# 3. api, worker được gọi ra Postgres và Redis
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-app-egress
+spec:
+  podSelector:
+    matchExpressions:
+      - {key: app, operator: In, values: [{{ $name }}-api, {{ $name }}-worker]}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector: {matchLabels: {app: {{ $name }}-postgres}}
+      ports: [{protocol: TCP, port: 5432}]
+    - to:
+        - podSelector: {matchLabels: {app: {{ $name }}-redis}}
+      ports: [{protocol: TCP, port: 6379}]
+---
+# 4. Postgres chỉ nhận từ api, worker
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-postgres-ingress
+spec:
+  podSelector: {matchLabels: {app: {{ $name }}-postgres}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: [{{ $name }}-api, {{ $name }}-worker]}
+      ports: [{protocol: TCP, port: 5432}]
+---
+# 5. Redis chỉ nhận từ api, worker
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-redis-ingress
+spec:
+  podSelector: {matchLabels: {app: {{ $name }}-redis}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - {key: app, operator: In, values: [{{ $name }}-api, {{ $name }}-worker]}
+      ports: [{protocol: TCP, port: 6379}]
+---
+# 6. api nhận HTTP ở cổng app (từ Ingress controller hoặc port-forward)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $name }}-api-ingress
+spec:
+  podSelector: {matchLabels: {app: {{ $name }}-api}}
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{protocol: TCP, port: {{ .Values.api.port }}}]
+{{- end }}

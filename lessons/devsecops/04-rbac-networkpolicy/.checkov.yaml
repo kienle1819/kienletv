@@ -1,0 +1,9 @@
+# Bỏ qua có lý do (DevSecOps 3; DevSecOps 4 bỏ skip CKV2_K8S_6 vì đã có NetworkPolicy), giống .trivyignore
+framework:
+  - helm
+skip-check:
+  - CKV_K8S_21   # namespace chọn lúc cài: helm install -n <ns>
+  - CKV_K8S_40   # UID 70/999/1000 có sẵn trong image, không phải root (Trivy KSV-0020)
+  - CKV_K8S_43   # dùng tag phiên bản cố định từ release; ghim digest khi deploy qua GitOps
+  - CKV_K8S_15   # tag cố định nên IfNotPresent đủ; Always làm hỏng lab k3s dùng image import tay
+  - CKV_K8S_35   # app đọc PGPASSWORD từ biến môi trường; đổi sang file cần sửa app

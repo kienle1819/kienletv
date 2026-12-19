@@ -1,0 +1,53 @@
+{{- $name := include "linkngan.fullname" . -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}-worker
+  annotations:
+    # worker không mở cổng HTTP; nó chết thì process thoát và Kubernetes tự khởi động lại
+    checkov.io/skip1: CKV_K8S_8=worker khong co cong HTTP, process loi thi thoat
+    checkov.io/skip2: CKV_K8S_9=worker khong nhan request
+  labels:
+    {{- include "linkngan.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.worker.replicas }}
+  selector:
+    matchLabels:
+      app: {{ $name }}-worker
+  template:
+    metadata:
+      labels:
+        app: {{ $name }}-worker
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      {{- include "linkngan.podSecurity" .Values.uid.api | nindent 6 }}
+      initContainers:
+        # chờ Postgres và Redis nhận kết nối rồi mới chạy app (app tạo bảng lúc khởi động)
+        - name: wait-db
+          image: busybox:1.37
+          {{- include "linkngan.containerSecurity" . | nindent 10 }}
+          command: ["sh", "-c", "until nc -z {{ $name }}-postgres 5432 && nc -z {{ $name }}-redis 6379; do echo cho postgres, redis...; sleep 2; done"]
+          {{- with .Values.waitDb.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      containers:
+        - name: worker
+          image: {{ include "linkngan.image" . }}
+          {{- include "linkngan.containerSecurity" . | nindent 10 }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["node", "worker.js"]
+          envFrom:
+            - configMapRef:
+                name: {{ $name }}-config
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.db.existingSecret }}
+                  key: password
+          {{- with .Values.worker.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}

@@ -1,0 +1,18 @@
+prometheus-node-exporter:
+  hostRootFsMount:
+    enabled: false   # k3s chạy trong Docker: "/" không phải shared mount
+# k3s gộp control plane vào 1 tiến trình: không có pod scheduler/controller-manager/proxy/etcd để đo
+kubeControllerManager: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeProxy: {enabled: false}
+kubeEtcd: {enabled: false}
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    retentionSize: 4GB
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: local-path
+          accessModes: [ReadWriteOnce]
+          resources: {requests: {storage: 5Gi}}

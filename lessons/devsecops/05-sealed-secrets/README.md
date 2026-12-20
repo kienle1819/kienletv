@@ -98,4 +98,4 @@ kubectl delete -f https://github.com/bitnami/sealed-secrets/releases/download/v0
 ```
 
 ## Tiếp theo
-Hết chủ đề DevSecOps. Chủ đề kế tiếp: giám sát hệ thống trên Kubernetes (Prometheus, Grafana, Loki).
+Hết chủ đề DevSecOps. Chủ đề kế tiếp: [giám sát trên Kubernetes](../../monitoring), bắt đầu với [kube-prometheus-stack trên k3s](../../monitoring/01-kube-prometheus-stack).

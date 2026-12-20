@@ -10,6 +10,7 @@ Code và hướng dẫn thực hành cho các video trên kênh YouTube **KIEN L
 | Kubernetes: k3s, Helm từ cơ bản đến production | [lessons/kubernetes](lessons/kubernetes) | bài 2–8 |
 | CI/CD và GitOps: GitHub Actions, Argo CD | [lessons/cicd](lessons/cicd) | bài 1–6 |
 | DevSecOps: bảo mật pipeline, container, Kubernetes | [lessons/devsecops](lessons/devsecops) | bài 1–5 |
+| Giám sát trên Kubernetes: Prometheus, Grafana | [lessons/monitoring](lessons/monitoring) | bài 1 |
 | Rust cho người làm DevOps | [lessons/rust](lessons/rust) | bài 1 |
 
 App dùng chung cho các bài từ Docker 11 trở đi: [apps/linkngan](apps/linkngan) (rút gọn link: web, api, postgres, redis, worker).

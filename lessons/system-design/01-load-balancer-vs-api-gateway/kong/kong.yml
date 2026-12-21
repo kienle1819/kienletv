@@ -1,0 +1,49 @@
+# Kong DB-less: toàn bộ cấu hình gateway nằm trong file này.
+_format_version: "3.0"
+
+upstreams:
+  - name: linkngan
+    targets:
+      - target: api1:3000
+      - target: api2:3000
+      - target: api3:3000
+    healthchecks:
+      active:               # Kong tự gọi /healthz, không đợi khách gặp lỗi
+        http_path: /healthz
+        timeout: 1
+        healthy: {interval: 2, successes: 1}
+        unhealthy: {interval: 2, tcp_failures: 1, timeouts: 1, http_failures: 1}
+
+services:
+  - name: linkngan-api
+    host: linkngan          # trỏ vào upstream ở trên: Kong tự chia tải
+    port: 3000
+    routes:
+      # Tạo link: cần API key, giới hạn 5 lần/phút
+      - name: tao-link
+        paths: ["/api/links"]
+        methods: ["POST"]
+        protocols: ["http", "https"]   # Kong 3.14+: mặc định chỉ https, http nhận 426
+        strip_path: false
+        plugins:
+          - name: key-auth
+            config:
+              key_names: ["apikey"]
+          - name: rate-limiting
+            config:
+              minute: 5
+              policy: redis         # local: mỗi node Kong đếm riêng, 2 node = 10 lần/phút
+              redis:
+                host: redis
+                port: 6379
+      # Chuyển hướng: công khai, không cần key
+      - name: chuyen-huong
+        paths: ['~/[A-Za-z0-9_-]{6}$']   # mã link đúng 6 ký tự; dùng + thì /metrics cũng khớp
+        methods: ["GET"]
+        protocols: ["http", "https"]
+        strip_path: false
+
+consumers:
+  - username: app-di-dong
+    keyauth_credentials:
+      - key: key-lab-linkngan   # key của lab, đổi khi dùng thật

@@ -1,0 +1,76 @@
+# Load Balancer vs API Gateway: 3 bản linkngan-api, NGINX làm load balancer, Kong làm API gateway.
+# Chạy: cp .env.example .env (đổi mật khẩu) && docker compose up -d
+name: lbgw
+
+x-api: &api
+  image: linkngan-api:1.2
+  environment:
+    PGHOST: postgres
+    PGPASSWORD: ${POSTGRES_PASSWORD:?đặt POSTGRES_PASSWORD trong .env}
+    REDIS_URL: redis://redis:6379
+    BASE_URL: http://localhost:8080
+  healthcheck:
+    test: ["CMD", "wget", "-qO-", "http://localhost:3000/healthz"]
+    interval: 5s
+    retries: 10
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: linkngan
+      POSTGRES_DB: linkngan
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?đặt POSTGRES_PASSWORD trong .env}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "linkngan"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+
+  # api1 chạy migrate trước; api2, api3 đợi api1 khoẻ để không đua CREATE TABLE
+  api1:
+    <<: *api
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_started}
+  api2:
+    <<: *api
+    depends_on:
+      api1: {condition: service_healthy}
+  api3:
+    <<: *api
+    depends_on:
+      api1: {condition: service_healthy}
+
+  # Load balancer: chia request cho 3 bản api
+  lb:
+    image: nginx:alpine
+    volumes: ["./nginx/lb.conf:/etc/nginx/conf.d/default.conf:ro"]
+    ports: ["8080:80"]
+    depends_on: [api1, api2, api3]
+
+  # API gateway: kiểm tra key, giới hạn tốc độ, định tuyến; 2 node giống hệt nhau
+  kong1: &kong
+    image: kong/kong-gateway:3.16
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /kong/kong.yml
+      KONG_PROXY_LISTEN: 0.0.0.0:8000
+      KONG_ADMIN_LISTEN: "off"
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+    volumes: ["./kong/kong.yml:/kong/kong.yml:ro"]
+    ports: ["8000:8000"]
+    depends_on: [api1, api2, api3]
+  kong2:
+    <<: *kong
+    ports: []
+
+  # Load balancer đứng trước 2 node gateway (kiến trúc thường gặp)
+  edge:
+    image: nginx:alpine
+    volumes: ["./nginx/edge.conf:/etc/nginx/conf.d/default.conf:ro"]
+    ports: ["8090:80"]
+    depends_on: [kong1, kong2]

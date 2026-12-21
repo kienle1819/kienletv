@@ -12,6 +12,7 @@ Code và hướng dẫn thực hành cho các video trên kênh YouTube **KIEN L
 | DevSecOps: bảo mật pipeline, container, Kubernetes | [lessons/devsecops](lessons/devsecops) | bài 1–5 |
 | Giám sát trên Kubernetes: Prometheus, Grafana | [lessons/monitoring](lessons/monitoring) | bài 1–2 |
 | Rust cho người làm DevOps | [lessons/rust](lessons/rust) | bài 1 |
+| System design: Load Balancer, API Gateway | [lessons/system-design](lessons/system-design) | bài 1 |
 
 App dùng chung cho các bài từ Docker 11 trở đi: [apps/linkngan](apps/linkngan) (rút gọn link: web, api, postgres, redis, worker).
 

@@ -95,10 +95,10 @@ Cùng 300 link với bản 1.2: **60 series bucket**, cả job **321 series**.
 
 ### 5. Hỏi Prometheus
 ```promql
-sum(rate(linkngan_redirects_total[2m]))                                                   # 2,57 lần chuyển hướng/giây lúc chạy tải
+sum(rate(linkngan_redirects_total[2m]))                                                   # 3,33 lần chuyển hướng/giây ngay sau 1 đợt tải
 histogram_quantile(0.95, sum by (le, route) (rate(linkngan_http_request_duration_seconds_bucket[2m])))
-#   /:code 4,9 ms · /api/links 4,8 ms (p95)
-process_resident_memory_bytes{job="linkngan-api"} / 1024 / 1024                          # ~72 MiB mỗi pod (limit 128 Mi)
+#   /:code 4,8 ms · /api/links 4,8 ms (p95), p50 2,5 ms
+process_resident_memory_bytes{job="linkngan-api"} / 1024 / 1024                          # ~72–80 MiB mỗi pod (limit 128 Mi)
 ```
 - Luôn `sum(rate(...))` trên bộ đếm: mỗi pod đếm riêng và về 0 khi pod khởi động lại; `rate()` tự xử lý chuyện về 0.
 - `histogram_quantile` ra `nan` khi chưa có request trong khung thời gian. Lab gặp cả trường hợp series vừa xuất hiện đã mang sẵn giá trị 300:

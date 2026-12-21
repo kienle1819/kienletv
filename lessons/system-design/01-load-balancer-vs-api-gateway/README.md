@@ -67,7 +67,7 @@ Sau khi sửa: tắt api2 thì chỉ **1** request chậm 1,0 giây, 25 request 
 ```
 nginx: [emerg] host not found in upstream "api2:3000"
 ```
-Container đã dừng thì không còn tên DNS. Reload thất bại (nginx giữ cấu hình cũ); restart hẳn thì nginx không khởi động được. Sửa cấu hình khi mọi backend đang chạy, hoặc dùng `resolver` + `server ... resolve` (nginx 1.27.3+).
+Container đã dừng thì không còn tên DNS. Reload thất bại (nginx giữ cấu hình cũ). Restart hẳn: `lb Exited (1)`, `GET :8080/healthz` → 000, một bản app chết kéo sập cả load balancer. Sửa cấu hình khi mọi backend đang chạy, hoặc dùng `resolver` + `server ... resolve` (nginx 1.27.3+).
 
 ## B. API gateway (Kong DB-less)
 
@@ -88,6 +88,9 @@ GET /lInFhV (không key)     → 302 (route chuyển hướng là công khai)
 GET /api/links/lInFhV/stats → 404 {"message":"no Route matched with those values"}
 ```
 
+### B2b. key-auth chạy trước rate-limiting
+10 POST không key → 10 × 401; ngay sau đó 1 POST có key → 201, `RateLimit-Remaining: 4`. Request bị chặn ở bước xác thực không bị tính vào giới hạn.
+
 ### B3. Lỗi thật: regex route làm lộ /metrics
 Route chuyển hướng bản đầu: `paths: ['~/[A-Za-z0-9_-]+$']`. Qua gateway: `/metrics` → **200** (toàn bộ số liệu của app), `/healthz` → 200.
 "metrics" cũng khớp mẫu mã link. Mã linkngan luôn dài 6 ký tự, sửa thành `~/[A-Za-z0-9_-]{6}$`: `/metrics` → 404, `/healthz` → 404, `/lInFhV` → 302.
@@ -105,6 +108,16 @@ Sửa: `policy: redis` (Redis dùng chung): **5/12** thành công, khoá đếm 
 Không có health check, tắt api2: request đầu chờ 38,7 giây, rồi cứ mỗi request thứ hai lại chờ 3 giây (Kong không tự loại target).
 Bật `healthchecks.active` (gọi `/healthz` mỗi 2 giây, timeout 1 giây): tắt api2, đợi 5 giây, 9 request không request nào chậm; log `unhealthy TIMEOUT increment (1/1) for 'api2(172.18.0.5:3000)'`.
 Bật lại api2: 6 giây sau, 30 request chia 10/10/10, api2 tự quay lại.
+
+## D. Thêm gateway chậm bao nhiêu
+300 `GET /lInFhV` mỗi đường (302, cùng máy):
+```
+NGINX :8080          trung vị 2.76 ms · p95 5.04 ms
+Kong :8000           trung vị 3.06 ms · p95 5.28 ms
+edge → Kong :8090    trung vị 3.16 ms · p95 6.35 ms
+```
+Một request qua đủ 3 lớp: `Server: nginx/1.31.11`, `Via: 1.1 kong/3.16.0.5-enterprise-edition`, `X-Kong-Proxy-Latency: 1`, `X-Kong-Upstream-Latency: 1`.
+Admin API của Kong bản miễn phí không có mật khẩu: lab tắt hẳn bằng `KONG_ADMIN_LISTEN: "off"` (DB-less, cấu hình nằm trong file).
 
 ## Kiểm tra
 ```bash

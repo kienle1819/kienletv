@@ -66,3 +66,11 @@ test('metrics: có bộ đếm link đã tạo', async () => {
   assert.equal(r.status, 200);
   assert.match(await r.text(), /^linkngan_created_total \d+$/m);
 });
+
+test('metrics: route là mẫu đường dẫn, không phải mã link', async () => {
+  const { code } = await (await post('https://example.com/route-test')).json();
+  await fetch(`${base}/${code}`, { redirect: 'manual' });
+  const text = await (await fetch(`${base}/metrics`)).text();
+  assert.match(text, /linkngan_http_request_duration_seconds_count\{method="GET",route="\/:code",status="302"\} \d+/);
+  assert.doesNotMatch(text, new RegExp(`route="/${code}"`));
+});

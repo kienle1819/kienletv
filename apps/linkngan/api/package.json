@@ -9,6 +9,7 @@
     "test:coverage": "node --test --experimental-test-coverage --test-reporter=spec --test-reporter=lcov --test-reporter-destination=stdout --test-reporter-destination=lcov.info"
   },
   "dependencies": {
+    "@prometheus-io/client": "^0.16.1",
     "pg": "^8.13.0",
     "redis": "^4.7.0"
   }

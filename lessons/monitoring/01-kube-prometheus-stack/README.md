@@ -136,4 +136,4 @@ kubectl get crd -o name | grep monitoring.coreos.com | xargs kubectl delete   # 
 ```
 
 ## Tiếp theo
-Bài 2: đo chính app linkngan bằng endpoint `/metrics` và ServiceMonitor.
+[Bài 2](../02-app-metrics): đo chính app linkngan bằng endpoint `/metrics` và ServiceMonitor.

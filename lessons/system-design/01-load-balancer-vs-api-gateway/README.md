@@ -104,6 +104,11 @@ Route chuyển hướng bản đầu: `paths: ['~/[A-Za-z0-9_-]+$']`. Qua gatewa
 `rate-limiting` với `policy: local`, 12 POST có key qua `edge :8090`: **10/12** thành công. Mỗi node Kong đếm riêng: 2 node = 10 lần/phút.
 Sửa: `policy: redis` (Redis dùng chung): **5/12** thành công, khoá đếm nằm trong Redis (`ratelimit:...:minute`).
 
+### C1b. Redis chết: giới hạn biến mất
+`docker compose stop redis`, 8 POST có key qua `edge :8090`: **8 × 201**, không còn header RateLimit. Log Kong: `[rate-limiting] failed to connect to Redis`.
+Mặc định Kong cho qua để gateway không sập theo Redis: trong lúc Redis chết, không có giới hạn.
+App linkngan cũng dùng chính Redis đó: `GET :8090/lInFhV` treo đến khi curl bỏ cuộc sau 20 giây. Gateway và app dùng chung một Redis thì một chỗ hỏng kéo cả hai.
+
 ### C2. Health check chủ động của Kong
 Không có health check, tắt api2: request đầu chờ 38,7 giây, rồi cứ mỗi request thứ hai lại chờ 3 giây (Kong không tự loại target).
 Bật `healthchecks.active` (gọi `/healthz` mỗi 2 giây, timeout 1 giây): tắt api2, đợi 5 giây, 9 request không request nào chậm; log `unhealthy TIMEOUT increment (1/1) for 'api2(172.18.0.5:3000)'`.

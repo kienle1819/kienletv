@@ -1,0 +1,5 @@
+# Chạy bản vá: docker compose -f compose.yaml -f compose.fix.yaml up -d --build api
+services:
+  api:
+    build: {context: ., dockerfile: Dockerfile.fix}
+    image: linkngan-api:1.2-otel-fix

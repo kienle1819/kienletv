@@ -1,0 +1,5 @@
+# linkngan-api 1.2 + OpenTelemetry tự động: không sửa một dòng code nào của app
+FROM linkngan-api:1.2
+USER root
+RUN npm install --omit=dev --no-save @opentelemetry/api @opentelemetry/auto-instrumentations-node && npm cache clean --force
+USER node

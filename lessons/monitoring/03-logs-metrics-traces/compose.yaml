@@ -1,0 +1,50 @@
+# Logs, Metrics, Traces: app linkngan + Prometheus (metrics) + Jaeger (traces); logs xem bằng docker compose logs.
+# Chạy: cp .env.example .env (đổi mật khẩu) && docker compose up -d --build
+name: lmt
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: linkngan
+      POSTGRES_DB: linkngan
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?đặt POSTGRES_PASSWORD trong .env}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "linkngan"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+
+  api:
+    build: {context: ., dockerfile: Dockerfile.otel}
+    image: linkngan-api:1.2-otel
+    environment:
+      PGHOST: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?đặt POSTGRES_PASSWORD trong .env}
+      REDIS_URL: redis://redis:6379
+      BASE_URL: http://localhost:3000
+      # OpenTelemetry: nạp tự động trước server.js, gửi trace tới Jaeger qua OTLP/HTTP
+      NODE_OPTIONS: --require @opentelemetry/auto-instrumentations-node/register
+      OTEL_SERVICE_NAME: linkngan-api
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      OTEL_METRICS_EXPORTER: none   # metrics đã có /metrics cho Prometheus
+      OTEL_LOGS_EXPORTER: none
+      OTEL_NODE_RESOURCE_DETECTORS: env,host,os,process   # bỏ dò cloud (GCP, AWS...): chạy local sẽ timeout
+    ports: ["3000:3000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_started}
+      jaeger: {condition: service_started}
+    restart: unless-stopped
+
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    ports: ["16686:16686"]   # giao diện Jaeger
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["9090:9090"]

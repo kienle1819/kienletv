@@ -1,0 +1,9 @@
+# Bản vá thử trong lab cho 2 lỗi tìm thấy nhờ logs và metrics (mã nguồn app ở apps/linkngan chưa đổi):
+# 1. Pool Postgres không có handler 'error': Postgres tắt là cả app sập (kể cả link đã có trong cache Redis).
+# 2. Bucket histogram lớn nhất 2,5 s: request chậm 20 s vẫn chỉ hiện p95 = 2,5 s.
+FROM linkngan-api:1.2-otel
+USER root
+RUN sed -i "s|^});$|});\npool.on('error', (e) => console.error('pg pool:', e.message)); // không để lỗi kết nối rảnh làm sập app|" db.js \
+ && sed -i "s|1, 2.5\]|1, 2.5, 5, 10, 30]|" server.js \
+ && grep -q "pool.on('error'" db.js && grep -q "2.5, 5, 10, 30" server.js
+USER node

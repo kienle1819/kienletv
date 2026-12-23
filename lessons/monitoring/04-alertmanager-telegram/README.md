@@ -2,8 +2,8 @@
 
 📚 Chủ đề: [Giám sát](../) · ▶️ Video: sắp ra
 
-Bài 1 cài kube-prometheus-stack. Nó có sẵn khoảng 30 nhóm luật cảnh báo, nhưng Alertmanager chỉ có một receiver tên `"null"`.
-Trước bài này, cluster lab đang có cảnh báo thật `NodeClockNotSynchronising` (từ 22/12 23:24). Alertmanager nhận được nó rồi gửi vào `"null"`, nên **không ai biết**.
+Bài 1 cài kube-prometheus-stack. Nó có sẵn 30 PrometheusRule (luật cảnh báo), nhưng Alertmanager chỉ có một receiver tên `"null"`.
+Trước bài này, cluster lab đang có cảnh báo thật `NodeClockNotSynchronising` (đang kêu từ 06:24 sáng 23/12). Alertmanager nhận được nó rồi gửi vào `"null"`, nên **không ai biết**.
 
 Bài này viết luật cảnh báo cho [linkngan](../../../apps/linkngan) và cho Alertmanager gửi cảnh báo về Telegram.
 Trên đường đi có **2 lỗi thật** làm cảnh báo không bao giờ tới.

@@ -1,0 +1,23 @@
+# Gửi cảnh báo của namespace app về Telegram. Operator tự thêm matcher namespace="app" vào route này:
+# cảnh báo không có label namespace=app sẽ không tới đây (xem README lỗi 2).
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: telegram
+  namespace: app
+spec:
+  route:
+    receiver: telegram
+    groupBy: ['alertname']
+    groupWait: 30s
+    groupInterval: 5m
+    repeatInterval: 4h
+  receivers:
+    - name: telegram
+      telegramConfigs:
+        - botToken:
+            name: telegram-bot
+            key: token
+          chatID: ${TELEGRAM_CHAT_ID}
+          sendResolved: true
+          parseMode: HTML

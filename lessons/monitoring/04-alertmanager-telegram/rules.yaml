@@ -1,0 +1,31 @@
+# Cảnh báo cho linkngan. Prometheus của kube-prometheus-stack chỉ đọc PrometheusRule có label release=kps (bài 1).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: linkngan
+  namespace: app
+  labels:
+    release: kps
+spec:
+  groups:
+    - name: linkngan
+      rules:
+        - alert: LinkNganApiDown
+          # bản 1 (sai, xem README lỗi 1): up{job="linkngan-api"} == 0, không bao giờ kêu khi pod biến mất hết
+          expr: absent(up{job="linkngan-api"} == 1)
+          for: 1m
+          labels:
+            severity: critical
+            namespace: app   # lỗi 2: absent() không có nhãn nào, AlertmanagerConfig của ns app chỉ nhận namespace="app"
+          annotations:
+            summary: "linkngan-api không trả lời /metrics"
+            description: "Không còn pod api nào được Prometheus đọc trong 1 phút."
+        - alert: LinkNganSlow
+          expr: histogram_quantile(0.95, sum by (le) (rate(linkngan_http_request_duration_seconds_bucket{route="/:code"}[5m]))) > 0.5
+          for: 2m
+          labels:
+            severity: warning
+            namespace: app   # sum by (le) cũng bỏ mất namespace
+          annotations:
+            summary: "Chuyển hướng chậm: p95 /:code trên 0,5 s"
+            description: "p95 hiện tại {{ $value | humanizeDuration }}."

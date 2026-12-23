@@ -7,3 +7,4 @@ Series giám sát của kênh KIEN LE TECH: đo, vẽ biểu đồ và cảnh b�
 | 1 | [kube-prometheus-stack trên k3s: Prometheus + Grafana](01-kube-prometheus-stack) | sắp ra |
 | 2 | [Prometheus metrics cho app: /metrics, ServiceMonitor, label route](02-app-metrics) | sắp ra |
 | 3 | [Logs, Metrics, Traces là gì: 2 sự cố thật, 3 cách nhìn (OpenTelemetry + Jaeger)](03-logs-metrics-traces) | sắp ra |
+| 4 | [Alertmanager gửi cảnh báo về Telegram: 2 lỗi khiến cảnh báo im lặng](04-alertmanager-telegram) | sắp ra |

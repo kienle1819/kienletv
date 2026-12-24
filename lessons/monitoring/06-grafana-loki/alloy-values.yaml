@@ -1,0 +1,7 @@
+# Nội dung cấu hình đặt bằng --set-file alloy.configMap.content=<file .alloy>
+alloy:
+  configMap:
+    create: true
+controller:
+  type: deployment
+  replicas: 1

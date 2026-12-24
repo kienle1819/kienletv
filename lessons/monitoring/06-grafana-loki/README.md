@@ -29,7 +29,7 @@ kubectl apply -f datasource.yaml
 ```
 
 [loki-values.yaml](loki-values.yaml): 1 pod Monolithic, lưu filesystem 5 Gi, giữ log 72 giờ.
-Tắt memcached (chunks/results cache), canary, gateway: mặc định chúng xin rất nhiều RAM, lab không cần.
+Tắt memcached (chunks/results cache), canary, gateway: mặc định `chunksCache.allocatedMemory` là 8192 MB, bằng cả RAM máy lab (8 GiB).
 Loki chạy sau 48 giây (20:23:05 → 20:23:53).
 
 ## Lỗi 1: chép nguyên ví dụ trong tài liệu, log không có nhãn namespace

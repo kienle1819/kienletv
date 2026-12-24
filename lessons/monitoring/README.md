@@ -8,3 +8,4 @@ Series giám sát của kênh KIEN LE TECH: đo, vẽ biểu đồ và cảnh b�
 | 2 | [Prometheus metrics cho app: /metrics, ServiceMonitor, label route](02-app-metrics) | sắp ra |
 | 3 | [Logs, Metrics, Traces là gì: 2 sự cố thật, 3 cách nhìn (OpenTelemetry + Jaeger)](03-logs-metrics-traces) | sắp ra |
 | 4 | [Alertmanager gửi cảnh báo về Telegram: 2 lỗi khiến cảnh báo im lặng](04-alertmanager-telegram) | sắp ra |
+| 5 | [Dashboard Grafana cho app: 5 panel, và panel báo lỗi 0% khi app chết](05-grafana-dashboard) | sắp ra |

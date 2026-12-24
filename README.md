@@ -10,7 +10,7 @@ Code và hướng dẫn thực hành cho các video trên kênh YouTube **KIEN L
 | Kubernetes: k3s, Helm từ cơ bản đến production | [lessons/kubernetes](lessons/kubernetes) | bài 2–8 |
 | CI/CD và GitOps: GitHub Actions, Argo CD | [lessons/cicd](lessons/cicd) | bài 1–6 |
 | DevSecOps: bảo mật pipeline, container, Kubernetes | [lessons/devsecops](lessons/devsecops) | bài 1–5 |
-| Giám sát trên Kubernetes: Prometheus, Grafana | [lessons/monitoring](lessons/monitoring) | bài 1–4 |
+| Giám sát trên Kubernetes: Prometheus, Grafana | [lessons/monitoring](lessons/monitoring) | bài 1–5 |
 | Rust cho người làm DevOps | [lessons/rust](lessons/rust) | bài 1 |
 | System design: Load Balancer, API Gateway | [lessons/system-design](lessons/system-design) | bài 1 |
 | Mạng cho DevOps: localhost, 127.0.0.1, 0.0.0.0 | [lessons/networking](lessons/networking) | bài 1 |

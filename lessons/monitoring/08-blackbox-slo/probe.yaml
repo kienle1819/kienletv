@@ -1,0 +1,35 @@
+# Bản cuối: 2 Probe. /healthz dùng http_2xx; link rút gọn dùng http_302 (không đi theo chuyển hướng).
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: linkngan
+  namespace: monitoring
+  labels:
+    release: kps          # thiếu nhãn này, Prometheus bỏ qua Probe
+spec:
+  interval: 30s
+  module: http_2xx
+  prober:
+    url: blackbox-prometheus-blackbox-exporter.monitoring.svc:9115
+  targets:
+    staticConfig:
+      static:
+        - http://linkngan-api.app.svc/healthz
+---
+apiVersion: monitoring.coreos.com/v1
+kind: Probe
+metadata:
+  name: linkngan-redirect
+  namespace: monitoring
+  labels:
+    release: kps
+spec:
+  interval: 30s
+  module: http_302
+  prober:
+    url: blackbox-prometheus-blackbox-exporter.monitoring.svc:9115
+  targets:
+    staticConfig:
+      static:
+        - http://linkngan-api.app.svc/-Ls-62
+        - http://linkngan-api.app.svc/H98_bM

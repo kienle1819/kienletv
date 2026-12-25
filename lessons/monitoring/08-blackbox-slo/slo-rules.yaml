@@ -1,0 +1,30 @@
+# SLO: 99,5% lần đo /healthz thành công trong 30 ngày → ngân sách lỗi 0,5% = 216 phút.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: linkngan-slo
+  namespace: monitoring
+  labels:
+    release: kps          # ruleSelector của kube-prometheus-stack
+spec:
+  groups:
+    - name: linkngan-slo
+      rules:
+        - record: slo:linkngan_probe_success:ratio_5m
+          expr: avg_over_time(probe_success{job="probe/monitoring/linkngan", instance="http://linkngan-api.app.svc/healthz"}[5m])
+        - record: slo:linkngan_probe_success:ratio_1h
+          expr: avg_over_time(probe_success{job="probe/monitoring/linkngan", instance="http://linkngan-api.app.svc/healthz"}[1h])
+        - record: slo:linkngan_probe_success:ratio_30d
+          expr: avg_over_time(probe_success{job="probe/monitoring/linkngan", instance="http://linkngan-api.app.svc/healthz"}[30d])
+        # Đốt ngân sách nhanh: 14,4 lần = hết 2% ngân sách 30 ngày trong 1 giờ.
+        - alert: LinknganSLOBurnFast
+          expr: |
+            (1 - slo:linkngan_probe_success:ratio_1h) / 0.005 > 14.4
+            and
+            (1 - slo:linkngan_probe_success:ratio_5m) / 0.005 > 14.4
+          for: 1m
+          labels:
+            severity: critical
+            namespace: app    # thiếu nhãn này, Alertmanager đưa cảnh báo vào receiver null (bài 4)
+          annotations:
+            summary: "linkngan đốt ngân sách lỗi nhanh gấp {{ $value | humanize }} lần"

@@ -1,0 +1,20 @@
+# prometheus-community/prometheus-blackbox-exporter 12.1.1 (blackbox_exporter v0.30.0)
+config:
+  modules:
+    http_2xx:             # mặc định của chart: đi theo chuyển hướng
+      prober: http
+      timeout: 5s
+      http:
+        follow_redirects: true
+        preferred_ip_protocol: ip4
+        valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]
+    http_302:             # link rút gọn: chỉ kiểm tra app trả 302, không đi sang trang đích
+      prober: http
+      timeout: 5s
+      http:
+        follow_redirects: false
+        valid_status_codes: [302]
+        preferred_ip_protocol: ip4
+resources:
+  requests: { cpu: 10m, memory: 32Mi }
+  limits: { memory: 64Mi }

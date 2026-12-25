@@ -1,0 +1,17 @@
+# Như bài 6, thêm 2 cổng OTLP vào Service của Alloy để app gửi trace tới.
+# Nội dung cấu hình đặt bằng --set-file alloy.configMap.content=<file .alloy>
+alloy:
+  configMap:
+    create: true
+  extraPorts:
+    - name: otlp-grpc
+      port: 4317
+      targetPort: 4317
+      protocol: TCP
+    - name: otlp-http
+      port: 4318
+      targetPort: 4318
+      protocol: TCP
+controller:
+  type: deployment
+  replicas: 1

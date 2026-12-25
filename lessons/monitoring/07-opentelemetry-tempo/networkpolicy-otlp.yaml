@@ -1,0 +1,23 @@
+# Namespace app có default-deny (DevSecOps 4): api chỉ được ra Postgres, Redis, DNS.
+# Mở thêm đúng 1 đường: api -> Alloy (namespace loki) cổng OTLP/HTTP 4318.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: linkngan-api-otlp-egress
+  namespace: app
+spec:
+  podSelector:
+    matchLabels:
+      app: linkngan-api
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: loki
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: alloy
+      ports:
+        - port: 4318
+          protocol: TCP

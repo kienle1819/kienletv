@@ -1,0 +1,20 @@
+# Bật OpenTelemetry cho api: image có sẵn thư viện (Dockerfile.otel ở bài 3), còn lại chỉ là biến môi trường.
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          image: linkngan-api:1.2-otel
+          env:
+            - name: NODE_OPTIONS
+              value: --require @opentelemetry/auto-instrumentations-node/register
+            - name: OTEL_SERVICE_NAME
+              value: linkngan-api
+            - name: OTEL_TRACES_EXPORTER
+              value: otlp
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://alloy.loki.svc:4318
+            - name: OTEL_METRICS_EXPORTER
+              value: none
+            - name: OTEL_LOGS_EXPORTER
+              value: none

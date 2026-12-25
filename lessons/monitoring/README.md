@@ -10,3 +10,4 @@ Series giám sát của kênh KIEN LE TECH: đo, vẽ biểu đồ và cảnh b�
 | 4 | [Alertmanager gửi cảnh báo về Telegram: 2 lỗi khiến cảnh báo im lặng](04-alertmanager-telegram) | sắp ra |
 | 5 | [Dashboard Grafana cho app: 5 panel, và panel báo lỗi 0% khi app chết](05-grafana-dashboard) | sắp ra |
 | 6 | [Gom log bằng Grafana Loki: log của pod đã chết vẫn còn](06-grafana-loki) | sắp ra |
+| 7 | [Lần theo request bằng OpenTelemetry + Grafana Tempo: tìm request chậm 19,8 giây](07-opentelemetry-tempo) | sắp ra |

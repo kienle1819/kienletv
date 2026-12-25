@@ -1,0 +1,104 @@
+// Bản cuối: log như bài 6 + nhận trace OTLP từ mọi pod, gửi sang Tempo
+discovery.kubernetes "pods" {
+  role = "pod"
+}
+
+discovery.relabel "pods" {
+  targets = discovery.kubernetes.pods.targets
+
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    target_label  = "namespace"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label  = "pod"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_name"]
+    target_label  = "container"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_app"]
+    target_label  = "app"
+  }
+}
+
+loki.source.kubernetes "pods" {
+  targets    = discovery.relabel.pods.output
+  forward_to = [loki.process.multiline.receiver]
+}
+
+// Gộp stack trace: dòng bắt đầu bằng khoảng trắng hoặc "}" thuộc về entry trước
+loki.process "multiline" {
+  stage.multiline {
+    firstline     = "^[^\\s}]"
+    max_lines     = 1000
+    max_wait_time = "3s"
+  }
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki.loki.svc:3100/loki/api/v1/push"
+  }
+}
+
+// Trace: nhận OTLP từ app, gom thành lô, gửi sang Tempo
+otelcol.receiver.otlp "default" {
+  grpc {
+    endpoint = "0.0.0.0:4317" // ví dụ trong tài liệu dùng 127.0.0.1: pod khác bị ECONNREFUSED
+  }
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+  output {
+    traces = [otelcol.processor.tail_sampling.default.input]
+  }
+}
+
+// Bỏ trace /healthz và /metrics (kube-probe + Prometheus): lab đo được 68 trace loại này so với 10 request thật
+otelcol.processor.tail_sampling "default" {
+  decision_wait = "10s" // mặc định 30s: trace hiện trong Tempo chậm nửa phút
+
+  policy {
+    name = "bo-healthz-metrics"
+    type = "drop"
+    drop {
+      drop_sub_policy {
+        name = "url-path"
+        type = "string_attribute"
+        string_attribute {
+          key                    = "url.path"
+          values                 = ["^/(healthz|metrics)$"]
+          enabled_regex_matching = true
+        }
+      }
+    }
+  }
+
+  policy {
+    name = "giu-con-lai"
+    type = "always_sample"
+  }
+
+  output {
+    traces = [otelcol.processor.batch.default.input]
+  }
+}
+
+otelcol.processor.batch "default" {
+  output {
+    traces = [otelcol.exporter.otlp.tempo.input]
+  }
+}
+
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "tempo.tempo.svc:4317"
+    tls {
+      insecure = true
+    }
+  }
+}

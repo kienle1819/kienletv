@@ -1,0 +1,28 @@
+# Datasource Tempo cho Grafana của kube-prometheus-stack.
+# Đặt ở namespace monitoring (sidecar datasource chỉ đọc namespace này, xem bài 6).
+# Từ một span mở log Loki của đúng pod đó: thuộc tính host.name của trace = tên pod = nhãn pod trong Loki.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tempo-datasource
+  namespace: monitoring
+  labels:
+    grafana_datasource: "1"
+data:
+  tempo.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Tempo
+        type: tempo
+        uid: tempo
+        url: http://tempo.tempo.svc:3200
+        access: proxy
+        jsonData:
+          tracesToLogsV2:
+            datasourceUid: loki
+            spanStartTimeShift: "-1m"
+            spanEndTimeShift: "1m"
+            filterByTraceID: false     # app ghi log bằng console.log, không có trace id
+            tags:
+              - key: host.name
+                value: pod

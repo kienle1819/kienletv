@@ -1,0 +1,14 @@
+# grafana-community/tempo 3.2.2 (Tempo 3.1.2), chế độ single binary cho lab 1 node.
+tempo:
+  reportingEnabled: false        # mặc định true: gửi thống kê ẩn danh về Grafana Labs
+  retention: 72h                 # mặc định 24h
+  receivers:                     # chỉ nhận OTLP (mặc định mở thêm 4 cổng Jaeger)
+    otlp:
+      protocols:
+        grpc:
+          endpoint: "0.0.0.0:4317"
+        http:
+          endpoint: "0.0.0.0:4318"
+persistence:
+  enabled: true                  # mặc định false: trace nằm trong ổ tạm của pod
+  size: 2Gi

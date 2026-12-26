@@ -10,3 +10,4 @@ Series CI/CD của kênh KIEN LE TECH: tự động test, build và deploy app [
 | 4 | [GitOps: CI sửa tag trong repo cấu hình, Argo CD tự đồng bộ](04-gitops) | sắp ra |
 | 5 | [Staging và production bằng Kustomize](05-kustomize) | sắp ra |
 | 6 | [Blue-green và canary với Argo Rollouts](06-argo-rollouts) | sắp ra |
+| 7 | [GitLab CI/CD 2026: test, build, deploy lên VPS qua SSH](07-gitlab-cicd-vps) | sắp ra |

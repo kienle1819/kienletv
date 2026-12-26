@@ -1,0 +1,44 @@
+# File .gitlab-ci.yml của video năm 2024, chỉ đổi Docker Hub sang GitLab Container Registry.
+# Chạy lại nguyên trạng năm 2026 để xem cái gì hỏng.
+variables:
+  IMAGE_NAME: $CI_REGISTRY_IMAGE
+  IMAGE_TAG: python-app-1.0
+
+stages:
+  - test
+  - build
+  - deploy
+
+run_tests:
+  stage: test
+  image: python:3.9-slim-buster
+  before_script:
+    - apt-get update && apt-get install make
+  script:
+    - make test
+
+.build:
+  stage: build
+  image: docker:20.10.16
+  services:
+    - docker:20.10.16-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - docker build -t $IMAGE_NAME:v1.0.0-$CI_COMMIT_SHA .
+    - docker push $IMAGE_NAME:v1.0.0-$CI_COMMIT_SHA
+
+build-dev:
+  extends: .build
+  only:
+    - main
+
+deploy:
+  stage: deploy
+  before_script:
+    - chmod 400 $SSH_KEY
+  script:
+    - ssh -o StrictHostKeyChecking=no -i $SSH_KEY deploy@$DEPLOY_IP "
+        docker run -d -p 5000:5000 $IMAGE_NAME:$CI_COMMIT_SHA"

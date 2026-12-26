@@ -1,0 +1,43 @@
+# .gitlab-ci.yml bản 2026: test → build → deploy lên VPS qua SSH.
+variables:
+  IMAGE: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+
+stages: [test, build, deploy]
+
+test:
+  stage: test
+  image: python:3.12-slim
+  script:
+    - apt-get update && apt-get install -y make
+    - make test
+
+build:
+  stage: build
+  image: docker:27
+  services: [docker:27-dind]
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker build --build-arg APP_VERSION=$CI_COMMIT_SHORT_SHA -t "$IMAGE" .
+    - docker push "$IMAGE"
+
+deploy:
+  stage: deploy
+  image: alpine:3.22
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  environment: production
+  before_script:
+    - apk add --no-cache openssh-client
+    - chmod 400 "$SSH_KEY"
+  script:
+    - |
+      ssh -o StrictHostKeyChecking=accept-new -i "$SSH_KEY" deploy@$DEPLOY_IP "
+        docker pull $IMAGE &&
+        (docker rm -f demo-app || true) &&
+        docker run -d --name demo-app --restart unless-stopped -p 5000:5000 $IMAGE &&
+        sleep 3 && curl -fsS http://localhost:5000/healthz
+      "

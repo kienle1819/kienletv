@@ -1,0 +1,12 @@
+# /srv/gitlab-runner-lab/config.toml trên VPS (rút gọn, đã bỏ token).
+# Chỉ 2 dòng đổi so với lúc register: privileged và volumes (lỗi 2).
+concurrent = 1
+
+[[runners]]
+  name = "vps-do-runner01-lab"
+  url = "https://gitlab.com"
+  executor = "docker"
+  [runners.docker]
+    image = "docker:latest"
+    privileged = true                       # mặc định false: docker:dind không chạy được
+    volumes = ["/certs/client", "/cache"]   # thêm /certs/client để job dùng TLS tới dind
